@@ -3,64 +3,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Deli Pseudocode</title>
 <style>
-:root{--bg:#fff;--card:#fff;--tx:#222;--mu:#777;--bd:#ddd;--ac:#b81632;--on:#fff;--hd:#b81632;--hl:#fde2e7;--gut:#f6f6f6;--tbg:#fff;--ttx:#222;--er:#b81632;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-
-
+:root{--bg:#fff;--card:#fff;--tx:#2b1d1f;--mu:#8a7376;--bd:#ecd2d5;--ac:#c8102e;--on:#fff;--hd:#c8102e;--hl:#ffe3e6;--gut:#fdf3f4;--tbg:#fffbfb;--ttx:#2b1d1f;--er:#c1121f;--suc:#2e7d32;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#160d0e;--card:#211416;--tx:#f7eced;--mu:#b89ea1;--bd:#442c2f;--ac:#ff5a6a;--on:#1b0c0e;--hd:#a50d26;--hl:#4a1f25;--gut:#1a1011;--tbg:#120a0b;--ttx:#f7eced;--er:#ff8c98;--suc:#4caf50;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#160d0e;--card:#211416;--tx:#f7eced;--mu:#b89ea1;--bd:#442c2f;--ac:#ff5a6a;--on:#1b0c0e;--hd:#a50d26;--hl:#4a1f25;--gut:#1a1011;--tbg:#120a0b;--ttx:#f7eced;--er:#ff8c98;--suc:#4caf50;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px;background:var(--hd);color:#fff}
-.loc{background:#9e1129;color:#ffc2cc;font-weight:700;padding:6px 24px}
-.shell{display:flex;min-height:calc(100vh - 90px)}
-nav{width:250px;flex:none;background:#393939}
-nav button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #3b3b3b;border-radius:0;background:#555;color:#fff;font-weight:700;padding:15px 20px 15px 37px}
-nav button:hover{background:#646464}nav button.on{background:var(--hd)}
-.ct{flex:1;min-width:0;background:#fff}
-.tg{display:block;width:0;height:0;margin:10px 0 0 8px;padding:0;background:none;border:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-right:14px solid #000;border-radius:0}
-body.cl nav{display:none}body.cl .tg{border-right:0;border-left:14px solid #000}
-h1{font-size:23px;margin:0 auto 0 0;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.01em}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;background:var(--hd);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em;margin-right:auto}
 select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 12px;cursor:pointer}
 button.go{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
 header button.go{background:#fff;color:var(--hd);border-color:#fff}
+header button.btn-clear{background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3);font-size:12px;padding:5px 9px}
+header button.btn-clear:hover{background:rgba(255,255,255,0.25)}
+#save-ind{font-size:11.5px;color:rgba(255,255,255,0.85);margin-right:2px}
 button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 18px 12px}
-@media(max-width:820px){main{grid-template-columns:1fr}.shell{flex-direction:column}nav{width:100%}}
-h2{font-size:13px;margin:0 0 6px;color:var(--mu);font-weight:600}
-.ed{display:flex;height:360px;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card)}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+h2{font-size:13px;margin:0;color:var(--mu);font-weight:600}
+
+/* Editor Header & Quick Tools */
+.ed-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.quick-tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.qt-label{font-size:11.5px;color:var(--mu);margin-right:2px}
+.qt-btn{font:12px var(--mono);padding:2px 7px;border-radius:4px;background:var(--card);border:1px solid var(--bd);color:var(--tx);cursor:pointer;line-height:1.4}
+.qt-btn:hover{background:var(--hl);border-color:var(--ac);color:var(--ac)}
+.qt-fmt{font-family:inherit;font-size:11.5px;background:var(--gut);font-weight:600}
+
+.ed{display:flex;height:360px;border:1px solid var(--bd);border-radius:8px 8px 0 0;overflow:hidden;background:var(--card)}
 #gut{width:42px;padding:10px 6px 10px 0;text-align:right;background:var(--gut);color:var(--mu);font:13px/20px var(--mono);overflow:hidden;user-select:none;border-right:1px solid var(--bd)}
-#gut .h{background:var(--hl);color:var(--tx)}#gut .e{background:var(--er);color:#fff}
-textarea{font:13px/20px var(--mono);color:var(--tx);background:transparent;border:0;resize:none;white-space:pre;tab-size:2}
+#gut div{height:20px}
+#gut div.h{background:var(--hl);color:var(--tx)}
+#gut div.e{background:var(--er);color:#fff}
+textarea{font:13px/20px var(--mono);color:var(--tx);background:transparent;border:0;resize:none;white-space:pre;tab-size:4}
 #src{flex:1;padding:10px;overflow:auto}
+
+/* Status bar */
+.ed-status{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);padding:4px 8px;background:var(--gut);border:1px solid var(--bd);border-top:none;border-radius:0 0 8px 8px}
+
 #inp{width:100%;height:64px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);white-space:pre-wrap}
 .tabs{display:flex;gap:6px;margin-bottom:6px;align-items:center}
 .tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .tabs .cp{margin-left:auto}
-pre.out{margin:0;border:1px solid var(--bd);height:432px;overflow:auto;padding:12px 14px;border-radius:8px;background:var(--tbg);color:var(--ttx);font:13px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+pre.out{margin:0;border:1px solid var(--bd);height:442px;overflow:auto;padding:12px 14px;border-radius:8px;background:var(--tbg);color:var(--ttx);font:13px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
 pre.out[hidden]{display:none}
-.d{opacity:.55}.er{color:var(--er)}
-.ls{display:block;margin-top:7px;font-weight:600;cursor:pointer}.ls b{color:var(--ac)}.ls i{color:var(--mu);font-style:normal;font-weight:400;margin:0 6px}
-.lr{display:block;cursor:pointer;border-left:2px solid var(--bd);padding-left:8px;margin-top:1px}.le{display:block;color:var(--er);font-weight:700;margin-top:7px}
+.d{opacity:.65}.er{color:var(--er)}
+
+/* TRACING STYLES */
+.trc-sum{padding:6px 10px;background:var(--gut);border:1px solid var(--bd);border-radius:6px;margin-bottom:8px;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vpill{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:1px 6px;font:11.5px var(--mono);margin:1px}
+.vpill b{color:var(--ac);margin-left:4px}
+.ls{display:block;margin-top:6px;font-weight:600;cursor:pointer;padding:1px 4px;border-radius:3px}
+.ls:hover{background:var(--hl)}
+.ls b{color:var(--ac)}.ls i{color:var(--mu);font-style:normal;font-weight:400;margin:0 6px}
+.lr{display:block;cursor:pointer;border-left:2px solid var(--bd);padding-left:8px;margin-top:1px;font-size:12.5px}
+.lr:hover{background:var(--hl)}
+.lrt{border-left-color:var(--suc);color:var(--suc)}
+.lrf{border-left-color:var(--er);color:var(--er)}
+.lro{border-left-color:#1976d2;color:#1976d2}
+.le{display:block;color:var(--er);font-weight:700;margin-top:6px;padding-left:8px;border-left:2px solid var(--er)}
+
 details{margin:0 18px 18px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 14px}
 summary{cursor:pointer;font-weight:600}
 details pre{margin:10px 0 0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;overflow:auto}
 .note{margin:0 18px 8px;color:var(--mu);font-size:12.5px}
+
+/* CHANGELOG POPUP & BADGE */
+.cl-badge{
+  position:fixed;bottom:14px;right:16px;z-index:90;
+  background:var(--card);color:var(--tx);border:1px solid var(--bd);
+  box-shadow:0 4px 14px rgba(0,0,0,0.15);border-radius:20px;
+  padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:.2s;
+  user-select:none;
+}
+.cl-badge:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 6px 18px rgba(0,0,0,0.22)}
+.cl-dot{width:8px;height:8px;background:var(--ac);border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.6}}
+
+.cl-popup{
+  position:fixed;bottom:54px;right:16px;z-index:100;
+  width:370px;max-width:calc(100vw - 32px);max-height:480px;
+  background:var(--card);color:var(--tx);border:1px solid var(--bd);
+  box-shadow:0 12px 32px rgba(0,0,0,0.3);border-radius:12px;
+  display:flex;flex-direction:column;overflow:hidden;
+  animation:slideUp .25s ease-out;
+}
+.cl-popup.hidden{display:none}
+@keyframes slideUp{from{transform:translateY(15px);opacity:0}to{transform:translateY(0);opacity:1}}
+.cl-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;background:var(--hd);color:#fff;
+}
+.cl-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.cl-close{background:transparent;border:none;color:#fff;font-size:16px;cursor:pointer;padding:2px 6px;border-radius:4px;line-height:1}
+.cl-close:hover{background:rgba(255,255,255,0.2)}
+.cl-body{padding:12px 14px;overflow-y:auto;font-size:12.5px;display:flex;flex-direction:column;gap:11px}
+.cl-item{border-bottom:1px solid var(--bd);padding-bottom:9px}
+.cl-item:last-child{border-bottom:none;padding-bottom:0}
+.cl-tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-bottom:3px}
+.tag-syntax{background:rgba(200,16,46,0.15);color:var(--ac)}
+.tag-editor{background:rgba(33,150,243,0.15);color:#1976d2}
+.tag-trace{background:rgba(76,175,80,0.15);color:var(--suc)}
+.tag-save{background:rgba(255,152,0,0.15);color:#f57c00}
+.cl-item strong{display:block;font-size:12.5px;margin-bottom:2px;color:var(--tx)}
+.cl-item p{margin:0;color:var(--mu);line-height:1.45;font-size:11.8px}
+.cl-item code{background:var(--gut);border:1px solid var(--bd);border-radius:3px;padding:1px 4px;font-family:var(--mono);color:var(--ac)}
+.cl-footer{
+  padding:9px 14px;background:var(--gut);border-top:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--mu);
+}
+.cl-btn-ok{background:var(--ac);color:var(--on);border:none;border-radius:5px;padding:4px 12px;font-weight:600;font-size:12px;cursor:pointer}
+.cl-btn-ok:hover{opacity:.9}
 </style></head><body>
 <header>
 <h1>Deli Pseudocode</h1>
-<select id="sel" hidden></select>
-<button class="go" id="run">Jalankan (Ctrl+Enter)</button>
+<select id="sel" aria-label="Contoh program"></select>
+<button class="go" id="run">▶ Jalankan (Ctrl+Enter)</button>
+<button class="btn-clear" id="btn-dl" title="Unduh Kode sebagai file .psc">📥 Unduh</button>
+<button class="btn-clear" id="btn-theme" title="Ganti Tema Terang/Gelap">🌓</button>
+<span id="save-ind"></span>
+<button class="btn-clear" id="btn-clear" title="Hapus kode yang tersimpan di browser">🗑 Hapus Simpanan</button>
 </header>
-<div class="loc">Lokasi : Deli Pseudocode &gt;&gt; <span id="loc">Editor</span></div>
-<div class="shell"><nav id="nav" aria-label="Contoh program"></nav><div class="ct"><button class="tg" id="tg" aria-label="Tampilkan atau sembunyikan menu"></button>
 <main>
 <section>
-<h2>Editor</h2>
+<div class="ed-header">
+  <h2>Editor</h2>
+  <div class="quick-tools">
+    <span class="qt-label">Sisip:</span>
+    <button type="button" class="qt-btn" onclick="insText(' ← ')" title="Panah penugasan">←</button>
+    <button type="button" class="qt-btn" onclick="insText(' ≤ ')" title="Lebih kecil sama dengan">≤</button>
+    <button type="button" class="qt-btn" onclick="insText(' ≥ ')" title="Lebih besar sama dengan">≥</button>
+    <button type="button" class="qt-btn" onclick="insText(' ≠ ')" title="Tidak sama dengan">≠</button>
+    <button type="button" class="qt-btn" onclick="insText(' div ')" title="Pembagian bulat (div)">div</button>
+    <button type="button" class="qt-btn" onclick="insText(' mod ')" title="Sisa bagi (modulo)">mod</button>
+    <button type="button" class="qt-btn" onclick="insText('{  }')" title="Komentar kurung kurawal">{ }</button>
+    <button type="button" class="qt-btn" onclick="insText('downto ')" title="Perulangan menurun">downto</button>
+    <button type="button" class="qt-btn qt-fmt" onclick="formatAction()" title="Rapikan susunan indentasi (Shift+Alt+F)">✨ Rapikan</button>
+  </div>
+</div>
 <div class="ed"><div id="gut"></div><textarea id="src" spellcheck="false" wrap="off" aria-label="Kode pseudocode"></textarea></div>
-<h2 style="margin-top:12px">Input (pisahkan dengan spasi atau baris baru)</h2>
+<div class="ed-status">
+  <span id="ed-pos">Baris 1, Kolom 1</span>
+  <span id="ed-len">0 karakter</span>
+</div>
+<h2 style="margin-top:10px">Input (pisahkan dengan spasi atau baris baru)</h2>
 <textarea id="inp" spellcheck="false"></textarea>
 </section>
 <section>
 <div class="tabs" role="tablist">
 <button role="tab" aria-selected="true" data-p="term">Terminal</button>
-<button role="tab" aria-selected="false" data-p="trc">Proses</button>
+<button role="tab" aria-selected="false" data-p="trc">Jejak (Tracing)</button>
 <button role="tab" aria-selected="false" data-p="pyo">Python</button>
 <button role="tab" aria-selected="false" data-p="goo">Go</button>
 <button class="cp" id="cp">Salin</button>
@@ -72,39 +163,117 @@ details pre{margin:10px 0 0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;ove
 </section>
 </main>
 <p class="note">Tab Jejak mencatat setiap langkah program (nilai variabel, hasil kondisi, putaran perulangan); klik satu baris jejak untuk menyorot nomor barisnya di editor. Terjemahan Python dan Go dibuat otomatis saat kamu mengetik. Pada program ber-kamus, tipe Go diambil dari kamus. Tanpa kamus, Go memakai tebakan tipe sederhana, jadi periksa dulu sebelum dijalankan.</p>
-<details><summary>Referensi sintaks</summary>
-<pre>program Judul             (bentuk terstruktur)
+<details><summary>📖 Referensi sintaks (klik untuk melihat)</summary>
+<pre>program Judul             (bentuk terstruktur DELI LAB)
 kamus
-    a, b : integer        tipe: integer, real, string, boolean, char
+    a, b, i : integer     tipe: integer, real, string, boolean, char
 algoritma
-    a &lt;- 1                atau  a = 1  atau  a ← 1
-    input(a, b)           output(a, b)
+    input(a, b)
+    a &lt;- 1                atau  a = 1  atau  a ← 1  atau  a := 1
+    for i &lt;- 1 to 10 do   atau  for i &lt;- 10 downto 1 do
+        output(i)
+    endfor
+    output(a, b)
 endprogram
 
 Tanpa program/kamus (gaya bebas) juga boleh:
-x &lt;- 5   atau   x = 5          isi variabel
-PRINT a, b                       (TAMPILKAN / CETAK)
-INPUT x                          (BACA) angka otomatis dikenali
-IF k THEN ... ELSE IF k THEN ... ELSE ... END IF
-WHILE k DO ... END WHILE
-FOR i FROM 1 TO 10 STEP 2 ... END FOR
+x &lt;- 5   atau   x = 5          isi variabel (bisa juga ++, --, +=, -=, *=, /=)
+PRINT a, b                       (TAMPILKAN / CETAK / OUTPUT)
+INPUT x                          (BACA / MASUKKAN) angka otomatis dikenali
+IF k THEN ... ELSE IF k THEN ... ELSE ... END IF (atau ENDIF)
+WHILE k DO ... END WHILE (atau ENDWHILE)
+FOR i &lt;- 1 TO 10 STEP 2 DO ... END FOR
+FOR i &lt;- 10 DOWNTO 1 DO ... END FOR (atau TURUN)
 FOR EACH x IN daftar ... END FOR
 REPEAT ... UNTIL k
 FUNCTION f(a, b) ... RETURN a + b ... END FUNCTION
-Operator : + - * / DIV MOD ^   = &lt;&gt; &lt; &gt; &lt;= &gt;=   AND OR NOT
+PROCEDURE p(a) ... END PROCEDURE
+Operator : + - * / DIV MOD ^   = &lt;&gt; &lt; &gt; &lt;= &gt;= ≤ ≥ ≠   AND OR NOT &amp;&amp; || !
 List     : [1, 2, 3]   a[0] (indeks mulai dari 0)   LENGTH(a)   APPEND(a, x)
 Bawaan   : INT FLOAT STR ABS ROUND SQRT MAX MIN UPPER LOWER
-Komentar : // atau #
-Kata kunci bahasa Indonesia juga bisa: JIKA MAKA LAINNYA SELAMA UNTUK DARI SAMPAI
-LANGKAH ULANGI KEMBALIKAN FUNGSI DAN ATAU BUKAN BENAR SALAH SELESAI</pre></details></div></div>
+Komentar : { ini komentar } atau // atau /* komentar */ atau #
+Kata kunci bahasa Indonesia: JIKA MAKA LAINNYA SELAMA UNTUK DARI SAMPAI TURUN
+LANGKAH ULANGI HINGGA KEMBALIKAN FUNGSI DAN ATAU BUKAN BENAR SALAH SELESAI</pre></details>
+
+<!-- CHANGELOG FLOATING BADGE & POPUP -->
+<div id="cl-badge" class="cl-badge" onclick="toggleChangelog()" title="Buka Changelog">
+  <span class="cl-dot"></span> 📋 Changelog v2.2
+</div>
+
+<div id="cl-popup" class="cl-popup hidden">
+  <div class="cl-header">
+    <div class="cl-title">🎉 Apa yang Baru di Deli Pseudocode v2.2</div>
+    <button type="button" class="cl-close" onclick="toggleChangelog()" title="Tutup">✕</button>
+  </div>
+  <div class="cl-body">
+    <div class="cl-item">
+      <span class="cl-tag tag-syntax">Sintaks PPT Perkuliahan</span>
+      <strong>Format DELI LAB & Loop Baru</strong>
+      <p>Struktur resmi <code>program ... kamus ... algoritma ... endprogram</code> tetap terjaga 100%. Ditambah dukungan <code>downto / turun</code>, komentar <code>{...}</code>, serta operator PPT: <code>←</code>, <code>≤</code>, <code>≥</code>, <code>≠</code>, <code>++</code>, <code>--</code>, <code>+=</code>, <code>-=</code>.</p>
+    </div>
+    <div class="cl-item">
+      <span class="cl-tag tag-editor">Editor Cerdas</span>
+      <strong>Mengetik Bebas Hambatan</strong>
+      <p>Tombol <code>Tab</code> memasukkan 4 spasi (tidak lompat fokus), <code>Enter</code> auto-indent mewarisi baris sebelumnya, auto-close kurung <code>() {} []</code>, serta toolbar simbol cepat <code>←</code>, <code>≤</code>, <code>≥</code>.</p>
+    </div>
+    <div class="cl-item">
+      <span class="cl-tag tag-trace">Tracing Simpel</span>
+      <strong>Tabel Jejak Lebih Ringkas</strong>
+      <p>Bilah ringkasan variabel akhir dalam badge rapi, warna hijau/merah pada kondisi percabangan/loop, dan klik baris jejak untuk menyorot baris kode di editor.</p>
+    </div>
+    <div class="cl-item">
+      <span class="cl-tag tag-save">Fitur Tambahan</span>
+      <strong>Auto-Save, Format Kode & Unduh .psc</strong>
+      <p>Otomatis simpan ke browser (<code>localStorage</code>), tombol <b>✨ Rapikan</b>, tombol <b>📥 Unduh .psc</b>, serta toggle <b>🌓 Tema Terang/Gelap</b>.</p>
+    </div>
+  </div>
+  <div class="cl-footer">
+    <label style="cursor:pointer;display:flex;align-items:center;gap:4px">
+      <input type="checkbox" id="cl-dont-show"> Jangan buka otomatis
+    </label>
+    <button type="button" class="cl-btn-ok" onclick="closeChangelogPermanently()">Siap 👍</button>
+  </div>
+</div>
+
 <script>
 const $=i=>document.getElementById(i);
-const KW={print:'PRINT',output:'PRINT',display:'PRINT',tampilkan:'PRINT',cetak:'PRINT',tulis:'PRINT',input:'INPUT',read:'INPUT',baca:'INPUT',masukkan:'INPUT',if:'IF',jika:'IF',then:'THEN',maka:'THEN',else:'ELSE',lainnya:'ELSE',selainitu:'ELSE',while:'WHILE',selama:'WHILE',do:'DO',lakukan:'DO',for:'FOR',untuk:'FOR',from:'FROM',dari:'FROM',to:'TO',sampai:'TO',hingga:'TO',step:'STEP',langkah:'STEP',each:'EACH',setiap:'EACH',in:'IN',dalam:'IN',repeat:'REPEAT',ulangi:'REPEAT',until:'UNTIL',function:'FUNCTION',fungsi:'FUNCTION',procedure:'FUNCTION',prosedur:'FUNCTION',return:'RETURN',kembalikan:'RETURN',and:'AND',dan:'AND',or:'OR',atau:'OR',not:'NOT',bukan:'NOT',mod:'MOD',div:'DIV',true:'TRUE',benar:'TRUE',false:'FALSE',salah:'FALSE',set:'SET',end:'END',endprogram:'ENDPROG',program:'PROGRAM',kamus:'KAMUS',algoritma:'ALGO',endif:'END',endwhile:'END',endfor:'END',endfunction:'END',endprocedure:'END',selesai:'END',akhir:'END'};
+const KW={
+  print:'PRINT',output:'PRINT',display:'PRINT',tampilkan:'PRINT',cetak:'PRINT',tulis:'PRINT',writeln:'PRINT',println:'PRINT',
+  input:'INPUT',read:'INPUT',readln:'INPUT',baca:'INPUT',masukkan:'INPUT',
+  if:'IF',jika:'IF',then:'THEN',maka:'THEN',else:'ELSE',lainnya:'ELSE',selainitu:'ELSE',elif:'ELIF',elseif:'ELIF',
+  while:'WHILE',selama:'WHILE',do:'DO',lakukan:'DO',
+  for:'FOR',untuk:'FOR',from:'FROM',dari:'FROM',to:'TO',sampai:'TO',hingga:'TO',
+  downto:'DOWNTO',turun:'DOWNTO',step:'STEP',langkah:'STEP',
+  each:'EACH',setiap:'EACH',in:'IN',dalam:'IN',
+  repeat:'REPEAT',ulangi:'REPEAT',until:'UNTIL',
+  function:'FUNCTION',fungsi:'FUNCTION',procedure:'FUNCTION',prosedur:'FUNCTION',
+  return:'RETURN',kembalikan:'RETURN',
+  and:'AND',dan:'AND',or:'OR',atau:'OR',not:'NOT',bukan:'NOT',
+  mod:'MOD',div:'DIV',true:'TRUE',benar:'TRUE',false:'FALSE',salah:'FALSE',
+  set:'SET',end:'END',endprogram:'ENDPROG',program:'PROGRAM',kamus:'KAMUS',algoritma:'ALGO',
+  endif:'END',endwhile:'END',endfor:'END',endfunction:'END',endprocedure:'END',selesai:'END',akhir:'END'
+};
 const AL={length:'len',panjang:'len',tambah:'append',akar:'sqrt'},bn=n=>(n=n.toLowerCase(),AL[n]||n);
 const PR={or:1,and:2,'==':4,'!=':4,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'//':6,'%':6,'**':8};
 class Er extends Error{constructor(kind,m,ln){super(m);this.kind=kind;this.ln=ln}}
 class Ret{constructor(v){this.v=v}}
 const walk=(n,f)=>{if(Array.isArray(n))n.forEach(x=>walk(x,f));else if(n&&typeof n=='object'){f(n);for(const q in n)walk(n[q],f)}};
+
+/* ---------- Normalisasi Teks & Komentar ---------- */
+function stripComments(s){
+  return s.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\{[^}]*\}|\/\*[\s\S]*?\*\/)/g,(m,str,com)=>{
+    if(str)return str;
+    return com.replace(/[^\n\r]/g,' ');
+  });
+}
+
+function normalizeInput(s){
+  return stripComments(s)
+    .replace(/[\u201c\u201d\u201e\u201f]/g,'"')   // smart double quotes
+    .replace(/[\u2018\u2019\u201a\u201b]/g,"'")   // smart single quotes
+    .replace(/\u2190|\uf0df|\u27f5/g,'<-')         // ← panah
+    .replace(/\u2264/g,'<=').replace(/\u2265/g,'>=').replace(/\u2260/g,'!=');
+}
 
 /* ---------- Parser ---------- */
 let LN,pos,T,k,CL;
@@ -112,233 +281,990 @@ const fail=m=>{throw new Er('SyntaxError',m,CL)};
 const isOp=v=>T[k]&&T[k].t=='op'&&T[k].v==v,isKw=v=>T[k]&&T[k].t=='kw'&&T[k].v==v;
 const eat=v=>isOp(v)?k++:fail(`diharapkan “${v}”`);
 const kw=v=>isKw(v)?k++:fail(`diharapkan kata “${v}”`);
-const eol=()=>{if(k<T.length)fail(`token berlebih “${T[k].v}”`)};
+const eol=()=>{if(k<T.length&&!isOp(';'))fail(`token berlebih “${T[k].v}”`)};
 const id=()=>T[k]&&T[k].t=='id'?T[k++].v:fail('diharapkan nama variabel');
 const list=c=>{const a=[];if(!isOp(c)&&k<T.length){do a.push(E());while(isOp(',')&&++k)}return a};
-function tok(line){const r=[],X=/\s*(?:(\d+\.?\d*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|([A-Za-z_]\w*)|(\/\/.*|#.*)|(<-|<=|>=|<>|==|!=|:=|←|[-+*\/^()\[\],<>=:])|(\S))/y;let m;
- while(X.lastIndex<line.length&&(m=X.exec(line))){
-  if(m[1]!==undefined)r.push({t:'n',v:+m[1],raw:m[1]});
-  else if(m[2])r.push({t:'s',v:m[2].slice(1,-1).replace(/\\(.)/g,(_,c)=>c=='n'?'\n':c=='t'?'\t':c)});
-  else if(m[3]){const w=m[3].toLowerCase();r.push(KW[w]?{t:'kw',v:KW[w]}:{t:'id',v:m[3]})}
-  else if(m[4])break;else if(m[5])r.push({t:'op',v:m[5]=='←'||m[5]==':='?'<-':m[5]});
-  else fail(/["']/.test(m[6])?'teks belum ditutup dengan tanda kutip':`karakter tidak dikenal “${m[6]}”`)}
- return r}
+
+function tok(line){
+  const r=[];
+  const X=/\s*(?:(\d+\.?\d*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|([A-Za-z_]\w*)|(\/\/.*|#.*)|(<-|<=|>=|<>|==|!=|:=|←|\uf0df|≤|≥|≠|\+\+|--|\+=|-=|\*=|\/=|&&|\|\||[-+*\/^()\[\],<>=:;!])|(\S))/y;
+  let m;
+  while(X.lastIndex<line.length&&(m=X.exec(line))){
+    if(m[1]!==undefined)r.push({t:'n',v:+m[1],raw:m[1]});
+    else if(m[2])r.push({t:'s',v:m[2].slice(1,-1).replace(/\\(.)/g,(_,c)=>c=='n'?'\n':c=='t'?'\t':c)});
+    else if(m[3]){
+      const w=m[3].toLowerCase();
+      r.push(KW[w]?{t:'kw',v:KW[w]}:{t:'id',v:m[3]});
+    }
+    else if(m[4])break;
+    else if(m[5]){
+      let v=m[5];
+      if(v==='←'||v===':='||v==='\uf0df')v='<-';
+      else if(v==='≤')v='<=';
+      else if(v==='≥')v='>=';
+      else if(v==='≠'||v==='<>')v='!=';
+      else if(v==='&&'){r.push({t:'kw',v:'AND'});continue;}
+      else if(v==='||'){r.push({t:'kw',v:'OR'});continue;}
+      else if(v==='!'){r.push({t:'kw',v:'NOT'});continue;}
+      else if(v===';')continue;
+      r.push({t:'op',v});
+    }
+    else fail(/["']/.test(m[6])?'teks belum ditutup dengan tanda kutip':`karakter tidak dikenal “${m[6]}”`);
+  }
+  return r;
+}
+
 function E(){let l=andE();while(isKw('OR')){k++;l={t:'bin',op:'or',l,r:andE()}}return l}
 function andE(){let l=notE();while(isKw('AND')){k++;l={t:'bin',op:'and',l,r:notE()}}return l}
 function notE(){if(isKw('NOT')){k++;return{t:'un',op:'not',e:notE()}}return cmp()}
 function cmp(){const m={'=':'==','==':'==','!=':'!=','<>':'!=','<':'<','>':'>','<=':'<=','>=':'>='};let l=add();while(T[k]&&T[k].t=='op'&&m[T[k].v]){const op=m[T[k++].v];l={t:'bin',op,l,r:add()}}return l}
 function add(){let l=mul();while(isOp('+')||isOp('-')){const op=T[k++].v;l={t:'bin',op,l,r:mul()}}return l}
 function mul(){let l=un();while(isOp('*')||isOp('/')||isKw('MOD')||isKw('DIV')){const x=T[k++],op=x.t=='kw'?(x.v=='MOD'?'%':'//'):x.v;l={t:'bin',op,l,r:un()}}return l}
-function un(){if(isOp('-')){k++;return{t:'un',op:'-',e:un()}}return pw()}
-function pw(){const l=post();if(isOp('^')){k++;return{t:'bin',op:'**',l,r:un()}}return l}
+function un(){if(isOp('-')){k++;return{t:'un',op:'-',e:un()}}if(isOp('+')){k++;return un()}return pw()}
+function pw(){const l=post();if(isOp('^')||isOp('**')){k++;return{t:'bin',op:'**',l,r:un()}}return l}
 function post(){let e=prim();while(isOp('[')){k++;const i=E();eat(']');e={t:'idx',e,i}}return e}
-function prim(){const x=T[k++];if(!x)fail('ekspresi belum lengkap');
- if(x.t=='n')return{t:'n',v:x.v,raw:x.raw};if(x.t=='s')return{t:'s',v:x.v};
- if(x.t=='kw'&&(x.v=='TRUE'||x.v=='FALSE'))return{t:'b',v:x.v=='TRUE'};
- if(x.t=='id'){if(isOp('(')){k++;const a=list(')');eat(')');return{t:'call',name:x.v,args:a}}return{t:'v',name:x.v}}
- if(x.t=='op'&&x.v=='('){const e=E();eat(')');return e}
- if(x.t=='op'&&x.v=='['){const a=list(']');eat(']');return{t:'l',items:a}}
- fail(`token tidak terduga “${x.v}”`)}
-const par=()=>{if(isOp('(')){let d=0,j=k;for(;j<T.length;j++){if(T[j].t=='op'&&T[j].v=='(')d++;if(T[j].t=='op'&&T[j].v==')'&&--d==0)break}if(j==T.length-1){k++;const a=list(')');eat(')');return a}}return list('')};
-function block(stops){const o=[];while(pos<LN.length){const f=LN[pos].toks[0];if(f.t=='kw'&&stops.includes(f.v))break;o.push(stmt())}return o}
-function endB(ln,w){const L=LN[pos];if(!L)throw new Er('SyntaxError',`blok ${w} belum ditutup (kurang END)`,ln);pos++;return L}
-function asg(){const tg=post();if(!(isOp('<-')||isOp('='))){if(tg.t=='call'&&k>=T.length)return{t:'ex',e:tg};fail('pernyataan tidak dikenal — untuk mengisi variabel pakai “<-” atau “=”')}
- if(tg.t!='v'&&tg.t!='idx')fail('sisi kiri harus berupa variabel');k++;const e=E();eol();return{t:'set',target:tg,e}}
-function stmt(){const L=LN[pos++];T=L.toks;k=0;CL=L.ln;const f=T[0];let s;
- if(f.t=='kw'&&f.v!='SET'){k=1;s=kwS(f)}else{if(f.t=='kw')k=1;s=asg()}
- s.ln=L.ln;return s}
-function ifS(ln){const br=[];let els=null,c=E();if(isKw('THEN'))k++;eol();br.push({c,ln:CL,body:block(['ELSE','END'])});
- for(;;){const L=endB(ln,'IF'),f=L.toks[0];T=L.toks;k=1;CL=L.ln;
-  if(f.v=='END')break;
-  if(f.v=='ELSE'&&isKw('IF')){k++;c=E();if(isKw('THEN'))k++;eol();br.push({c,ln:CL,body:block(['ELSE','END'])})}
-  else{eol();els=block(['END'])}}
- return{t:'if',br,els}}
-function kwS(f){const ln=CL;switch(f.v){
- case'PRINT':{const a=par();eol();return{t:'print',args:a}}
- case'INPUT':{const a=par();eol();if(!a.length||a.some(t=>t.t!='v'&&t.t!='idx'))fail('INPUT harus diisi nama variabel, contoh: input(a, b)');return{t:'input',targets:a}}
- case'RETURN':{const e=k<T.length?E():null;eol();return{t:'ret',e}}
- case'IF':return ifS(ln);
- case'WHILE':{const c=E();if(isKw('DO'))k++;eol();const body=block(['END']);endB(ln,'WHILE');return{t:'while',c,body}}
- case'FOR':{if(isKw('EACH')){k++;const v=id();kw('IN');const e=E();eol();const body=block(['END']);endB(ln,'FOR');return{t:'each',v,e,body}}
-  const v=id();if(isOp('=')||isOp('<-')||isKw('FROM'))k++;const a=E();kw('TO');const b=E();let s=null;if(isKw('STEP')){k++;s=E()}if(isKw('DO'))k++;eol();
-  const body=block(['END']);endB(ln,'FOR');return{t:'for',v,a,b,s,body}}
- case'REPEAT':{eol();const body=block(['UNTIL','TO']),L=endB(ln,'REPEAT');T=L.toks;k=1;CL=L.ln;const c=E();eol();return{t:'rep',body,c}}
- case'FUNCTION':{const name=id(),ps=[];if(isOp('(')){k++;if(!isOp(')')){do ps.push(id());while(isOp(',')&&++k)}eat(')')}eol();const body=block(['END']);endB(ln,'FUNCTION');return{t:'fn',name,params:ps,body}}
- default:fail(`“${f.v}” tidak pada tempatnya (tidak ada blok yang sedang terbuka)`)}}
-const TYS=['integer','real','string','boolean','char'],isK=(L,v)=>L&&L.toks[0].t=='kw'&&L.toks[0].v==v;
-function parse(src){LN=src.split('\n').map((t,i)=>(CL=i+1,{ln:i+1,toks:tok(t)})).filter(l=>l.toks.length);pos=0;
- if(!isK(LN[0],'PROGRAM'))return block([]);
- const hd=LN[pos++];T=hd.toks;k=1;CL=hd.ln;const name=T[1]?String(T[1].v):fail('diharapkan judul program setelah “program”'),decls=[];
- if(isK(LN[pos],'KAMUS')){pos++;
-  while(pos<LN.length&&!isK(LN[pos],'ALGO')){const L=LN[pos++];T=L.toks;k=0;CL=L.ln;const names=[id()];while(isOp(',')){k++;names.push(id())}eat(':');const type=id().toLowerCase();if(!TYS.includes(type))fail(`tipe “${type}” tidak dikenal (pilih: ${TYS.join(', ')})`);eol();decls.push({names,type})}}
- if(!isK(LN[pos],'ALGO'))throw new Er('SyntaxError','bagian “algoritma” tidak ditemukan',hd.ln);
- pos++;const body=block(['ENDPROG']);
- if(pos>=LN.length)throw new Er('SyntaxError','program belum ditutup — tambahkan “endprogram” di akhir',hd.ln);
- pos++;if(pos<LN.length){CL=LN[pos].ln;T=LN[pos].toks;k=0;fail('ada baris setelah “endprogram”')}
- body.prog={name,decls};return body}
+function prim(){
+  const x=T[k++];if(!x)fail('ekspresi belum lengkap');
+  if(x.t=='n')return{t:'n',v:x.v,raw:x.raw};
+  if(x.t=='s')return{t:'s',v:x.v};
+  if(x.t=='kw'&&(x.v=='TRUE'||x.v=='FALSE'))return{t:'b',v:x.v=='TRUE'};
+  if(x.t=='id'){
+    if(isOp('(')){k++;const a=list(')');eat(')');return{t:'call',name:x.v,args:a}}
+    return{t:'v',name:x.v};
+  }
+  if(x.t=='op'&&x.v=='('){const e=E();eat(')');return e}
+  if(x.t=='op'&&x.v=='['){const a=list(']');eat(']');return{t:'l',items:a}}
+  fail(`token tidak terduga “${x.v}”`);
+}
+const par=()=>{
+  if(isOp('(')){
+    let d=0,j=k;
+    for(;j<T.length;j++){if(T[j].t=='op'&&T[j].v=='(')d++;if(T[j].t=='op'&&T[j].v==')'&&--d==0)break}
+    if(j==T.length-1){k++;const a=list(')');eat(')');return a}
+  }
+  return list('');
+};
+
+function block(stops){
+  const o=[];
+  while(pos<LN.length){
+    const f=LN[pos].toks[0];
+    if(f.t=='kw'&&stops.includes(f.v))break;
+    o.push(stmt());
+  }
+  return o;
+}
+function endB(ln,w){
+  const L=LN[pos];
+  if(!L)throw new Er('SyntaxError',`blok ${w} belum ditutup (kurang END)`,ln);
+  pos++;
+  if(pos<LN.length&&LN[pos].toks.length===1&&['FOR','WHILE','IF','REPEAT','FUNCTION','PROCEDURE'].includes(LN[pos].toks[0].v)){
+    pos++;
+  }
+  return L;
+}
+
+function asg(){
+  const tg=post();
+  if(isOp('++')){k++;eol();return{t:'set',target:tg,e:{t:'bin',op:'+',l:tg,r:{t:'n',v:1,raw:'1'}}}}
+  if(isOp('--')){k++;eol();return{t:'set',target:tg,e:{t:'bin',op:'-',l:tg,r:{t:'n',v:1,raw:'1'}}}}
+  if(isOp('+=')||isOp('-=')||isOp('*=')||isOp('/=')){
+    const cop=T[k++].v[0];const right=E();eol();
+    return{t:'set',target:tg,e:{t:'bin',op:cop,l:tg,r:right}};
+  }
+  if(!(isOp('<-')||isOp('='))){
+    if(tg.t=='call'&&k>=T.length)return{t:'ex',e:tg};
+    fail('pernyataan tidak dikenal — untuk mengisi variabel pakai “<-” atau “=”');
+  }
+  if(tg.t!='v'&&tg.t!='idx')fail('sisi kiri harus berupa variabel');
+  k++;const e=E();eol();return{t:'set',target:tg,e};
+}
+
+function stmt(){
+  const L=LN[pos++];T=L.toks;k=0;CL=L.ln;const f=T[0];let s;
+  if(f.t=='kw'&&f.v!='SET'){k=1;s=kwS(f)}else{if(f.t=='kw')k=1;s=asg()}
+  s.ln=L.ln;return s;
+}
+
+function ifS(ln){
+  const br=[];let els=null,c=E();if(isKw('THEN'))k++;eol();br.push({c,ln:CL,body:block(['ELSE','ELIF','END'])});
+  for(;;){
+    const L=endB(ln,'IF'),f=L.toks[0];T=L.toks;k=1;CL=L.ln;
+    if(f.v=='END')break;
+    if(f.v=='ELIF'||(f.v=='ELSE'&&isKw('IF'))){
+      if(f.v=='ELSE'&&isKw('IF'))k++;
+      c=E();if(isKw('THEN'))k++;eol();br.push({c,ln:CL,body:block(['ELSE','ELIF','END'])});
+    } else {
+      eol();els=block(['END']);
+    }
+  }
+  return{t:'if',br,els};
+}
+
+function kwS(f){
+  const ln=CL;
+  switch(f.v){
+    case'PRINT':{const a=par();eol();return{t:'print',args:a}}
+    case'INPUT':{const a=par();eol();if(!a.length||a.some(t=>t.t!='v'&&t.t!='idx'))fail('INPUT harus diisi nama variabel, contoh: input(a, b)');return{t:'input',targets:a}}
+    case'RETURN':{const e=k<T.length?E():null;eol();return{t:'ret',e}}
+    case'IF':return ifS(ln);
+    case'WHILE':{const c=E();if(isKw('DO'))k++;eol();const body=block(['END']);endB(ln,'WHILE');return{t:'while',c,body}}
+    case'FOR':{
+      if(isKw('EACH')){k++;const v=id();kw('IN');const e=E();eol();const body=block(['END']);endB(ln,'FOR');return{t:'each',v,e,body}}
+      const v=id();
+      if(isOp('=')||isOp('<-')||isKw('FROM'))k++;
+      const a=E();
+      let isDown=false;
+      if(isKw('TO')){k++}
+      else if(isKw('DOWNTO')){k++;isDown=true}
+      else fail('diharapkan kata “to” atau “downto”');
+      const b=E();
+      let s=null;
+      if(isKw('STEP')){k++;s=E()}
+      if(isKw('DO'))k++;
+      eol();
+      const body=block(['END']);endB(ln,'FOR');
+      return{t:'for',v,a,b,s,isDown,body};
+    }
+    case'REPEAT':{eol();const body=block(['UNTIL','TO']),L=endB(ln,'REPEAT');T=L.toks;k=1;CL=L.ln;const c=E();eol();return{t:'rep',body,c}}
+    case'FUNCTION':{const name=id(),ps=[];if(isOp('(')){k++;if(!isOp(')')){do ps.push(id());while(isOp(',')&&++k)}eat(')')}eol();const body=block(['END']);endB(ln,'FUNCTION');return{t:'fn',name,params:ps,body}}
+    default:fail(`“${f.v}” tidak pada tempatnya (tidak ada blok yang sedang terbuka)`);
+  }
+}
+
+const TYS=['integer','real','string','boolean','char','int','float','bool','teks'];
+const isK=(L,v)=>L&&L.toks[0].t=='kw'&&L.toks[0].v==v;
+
+function parse(src){
+  const clean=normalizeInput(src);
+  LN=clean.split('\n').map((t,i)=>(CL=i+1,{ln:i+1,toks:tok(t)})).filter(l=>l.toks.length);
+  pos=0;
+  if(!LN.length)return[];
+  if(!isK(LN[0],'PROGRAM'))return block([]);
+  
+  // Bentuk terstruktur: program ... kamus ... algoritma ... endprogram
+  const hd=LN[pos++];T=hd.toks;k=1;CL=hd.ln;
+  const name=T[1]?String(T[1].v):fail('diharapkan judul program setelah “program”'),decls=[];
+  if(isK(LN[pos],'KAMUS')){
+    pos++;
+    while(pos<LN.length&&!isK(LN[pos],'ALGO')){
+      const L=LN[pos++];T=L.toks;k=0;CL=L.ln;
+      const names=[id()];
+      while(isOp(',')){k++;names.push(id())}
+      eat(':');
+      let type=id().toLowerCase();
+      if(type==='int')type='integer';
+      else if(type==='float')type='real';
+      else if(type==='bool')type='boolean';
+      else if(type==='teks')type='string';
+      if(!TYS.includes(type))fail(`tipe “${type}” tidak dikenal (pilih: integer, real, string, boolean, char)`);
+      eol();
+      decls.push({names,type});
+    }
+  }
+  if(!isK(LN[pos],'ALGO'))throw new Er('SyntaxError','bagian “algoritma” tidak ditemukan',hd.ln);
+  pos++;
+  const body=block(['ENDPROG']);
+  if(pos>=LN.length)throw new Er('SyntaxError','program belum ditutup — tambahkan “endprogram” di akhir',hd.ln);
+  pos++;
+  if(pos<LN.length){CL=LN[pos].ln;T=LN[pos].toks;k=0;fail('ada baris setelah “endprogram”')}
+  body.prog={name,decls};
+  return body;
+}
 
 /* ---------- Interpreter ---------- */
 const tn=v=>typeof v=='number'?'angka':typeof v=='string'?'teks':typeof v=='boolean'?'boolean':Array.isArray(v)?'list':'None';
 const fm=(v,q)=>Array.isArray(v)?'['+v.map(x=>fm(x,1)).join(', ')+']':typeof v=='string'?(q?`'${v}'`:v):v===true?'True':v===false?'False':v===null?'None':String(v);
 const tr=v=>!(v===0||v===''||v===false||v===null||(Array.isArray(v)&&!v.length));
-function interp(ast,stdin,SRC=[]){let out='',steps=0,cur=0,ip=0,dep=0,trunc=0;const tk=(stdin||'').split(/\s+/).filter(Boolean),G0={v:Object.create(null)},fns={},LG=[],lg=(x,t='r',ln=cur)=>{if(LG.length<3000)LG.push({t,ln,x,d:dep,n:steps});else trunc=1},vals=(e,env)=>{const v=[];walk(e,n=>{if(n.t=='v'&&!v.some(q=>q[0]==n.name)){const x=n.name in env.v?env.v[n.name]:G0.v[n.name];if(x!==undefined)v.push([n.name,x])}});return v.map(q=>`${q[0]}=${fm(q[1],1)}`).join(', ')},R=x=>{if(x&&x.err)LG.push({t:'e',ln:x.err.ln,x:`${x.err.kind}: ${x.err.message}`,d:1,n:steps});return{out,log:LG,trunc,vars:G0.v,...x}},DC=dcOf(ast),TC={integer:Number.isInteger,real:x=>typeof x=='number',string:x=>typeof x=='string',char:x=>typeof x=='string'&&x.length==1,boolean:x=>typeof x=='boolean'};
- const err=(kd,m)=>{throw new Er(kd,m,cur)},tick=()=>{if(++steps>5e5)err('TimeoutError','program dihentikan setelah 500.000 langkah — mungkin ada perulangan tanpa akhir')};
- const get=(n,env)=>n in env.v?env.v[n]:n in G0.v?G0.v[n]:err('NameError',DC?(n in DC?`variabel “${n}” sudah dideklarasi tetapi belum diberi nilai`:`variabel “${n}” belum dideklarasi di kamus`):`variabel “${n}” belum didefinisikan`);
- const chk=(a,i)=>{if(!Array.isArray(a)&&typeof a!='string')err('TypeError',`${tn(a)} tidak bisa diindeks`);if(!Number.isInteger(i))err('TypeError','indeks harus bilangan bulat');if(i<0||i>=a.length)err('IndexError',`indeks ${i} di luar jangkauan (panjang ${a.length}, indeks valid 0..${a.length-1})`)};
- const cv=(x,w)=>{const n=Number(x);return x===''||isNaN(n)?err('ValueError',`${w} tidak bisa mengubah ${fm(x,1)} menjadi angka`):n};
- const B={len:a=>Array.isArray(a)||typeof a=='string'?a.length:err('TypeError','LENGTH butuh list atau teks'),append:(a,x)=>Array.isArray(a)?(a.push(x),null):err('TypeError','APPEND butuh list'),int:x=>Math.trunc(cv(x,'INT')),float:x=>cv(x,'FLOAT'),str:x=>fm(x),abs:x=>Math.abs(cv(x,'ABS')),round:x=>Math.round(cv(x,'ROUND')),sqrt:x=>cv(x,'SQRT')<0?err('ValueError','akar bilangan negatif'):Math.sqrt(x),max:(...a)=>Math.max(...(Array.isArray(a[0])?a[0]:a)),min:(...a)=>Math.min(...(Array.isArray(a[0])?a[0]:a)),upper:s=>String(s).toUpperCase(),lower:s=>String(s).toLowerCase(),pow:Math.pow};
- const call=(e,env)=>{const a=e.args.map(x=>ev(x,env)),f=fns[e.name];
-  if(f){if(a.length!=f.params.length)err('TypeError',`fungsi “${f.name}” butuh ${f.params.length} argumen, tetapi diberi ${a.length}`);const ne={v:Object.create(null)};f.params.forEach((p,i)=>ne.v[p]=a[i]);const sv=cur;tick();
-   lg(`panggil ${e.name}(${a.map(q=>fm(q,1)).join(', ')})`);try{ex(f.body,ne)}catch(x){if(x instanceof Ret){cur=sv;lg(`${e.name} mengembalikan ${fm(x.v,1)}`);return x.v}throw x}cur=sv;return null}
-  const b=B[bn(e.name)];if(!b)err('NameError',`fungsi “${e.name}” belum didefinisikan`);return b(...a)};
- const ev=(e,env)=>{switch(e.t){
-  case'n':case's':case'b':return e.v;
-  case'l':return e.items.map(x=>ev(x,env));
-  case'v':return get(e.name,env);
-  case'un':{const v=ev(e.e,env);if(e.op=='not')return!tr(v);if(typeof v!='number')err('TypeError',`tanda minus tidak bisa dipakai pada ${tn(v)}`);return-v}
-  case'idx':{const a=ev(e.e,env),i=ev(e.i,env);chk(a,i);return a[i]}
-  case'call':return call(e,env);
-  case'bin':{const o=e.op;
-   if(o=='and'){const l=ev(e.l,env);return tr(l)?ev(e.r,env):l}
-   if(o=='or'){const l=ev(e.l,env);return tr(l)?l:ev(e.r,env)}
-   const a=ev(e.l,env),b=ev(e.r,env);
-   if(o=='=='||o=='!=')return(JSON.stringify(a)==JSON.stringify(b))==(o=='==');
-   if(o=='+'&&(typeof a=='string'&&typeof b=='string'||Array.isArray(a)&&Array.isArray(b)))return a.concat(b);
-   if(['<','>','<=','>='].includes(o)){if(typeof a!=typeof b||(typeof a!='number'&&typeof a!='string'))err('TypeError',`tidak bisa membandingkan ${tn(a)} dengan ${tn(b)} memakai “${o}”`);return o=='<'?a<b:o=='>'?a>b:o=='<='?a<=b:a>=b}
-   if(typeof a!='number'||typeof b!='number')err('TypeError',`operasi “${o}” tidak bisa dipakai pada ${tn(a)} dan ${tn(b)}`+(o=='+'?' — pakai STR() untuk mengubah angka menjadi teks':''));
-   if((o=='/'||o=='//'||o=='%')&&b===0)err('ZeroDivisionError','pembagian dengan nol');
-   return o=='+'?a+b:o=='-'?a-b:o=='*'?a*b:o=='/'?a/b:o=='//'?Math.floor(a/b):o=='%'?((a%b)+b)%b:a**b}}};
- const setT=(t,val,env,nt)=>{if(t.t=='v'){if(DC&&env===G0){const d=DC[t.name];if(!d)err('NameError',`variabel “${t.name}” belum dideklarasi di kamus`);if(!TC[d](val))err('TypeError',`variabel “${t.name}” bertipe ${d}, tidak bisa diisi ${fm(val,1)} (${tn(val)})`)}const o=env.v[t.name];env.v[t.name]=val;lg(`${t.name} = ${fm(val,1)}${o!==undefined?` (sebelumnya ${fm(o,1)})`:''}${nt?`   \u2190 dari ${nt}`:''}`);return}const a=ev(t.e,env),i=ev(t.i,env);chk(a,i);if(typeof a=='string')err('TypeError','teks tidak bisa diubah per karakter');a[i]=val;lg(`elemen indeks ${i} = ${fm(val,1)}`)};
- const ex=(b,env)=>{dep++;try{for(const s of b)st(s,env)}finally{dep--}};
- const st=(s,env)=>{cur=s.ln;tick();if(s.t!='fn')lg(SRC[s.ln-1]?SRC[s.ln-1].trim():'','s');switch(s.t){
-  case'print':{const x=s.args.map(a=>fm(ev(a,env))).join(' ');out+=x+'\n';lg('output: '+x);break}
-  case'input':for(const t of s.targets){if(ip>=tk.length)err('EOFError','INPUT meminta data, tetapi kolom Input sudah habis (pisahkan nilai dengan spasi atau baris baru)');const r=tk[ip++],d=DC&&t.t=='v'?DC[t.name]:null;let v=r;
-   if(d=='integer'||d=='real'){v=Number(r);if(isNaN(v)||(d=='integer'&&!Number.isInteger(v)))err('ValueError',`input “${r}” bukan ${d}`)}
-   else if(d=='boolean'){v=/^(true|benar)$/i.test(r)?true:/^(false|salah)$/i.test(r)?false:err('ValueError',`input “${r}” bukan boolean`)}
-   else if(!d&&/^-?\d+(\.\d+)?$/.test(r))v=Number(r);
-   setT(t,v,env)}break;
-  case'set':{const v=ev(s.e,env);setT(s.target,v,env,vals(s.e,env));break}
-  case'ex':ev(s.e,env);break;
-  case'fn':fns[s.name]=s;break;
-  case'ret':throw new Ret(s.e?ev(s.e,env):null);
-  case'if':{for(const b of s.br){cur=b.ln;const r=tr(ev(b.c,env));lg(`${b.ln==s.ln?'':'baris '+b.ln+' \u2014 '}kondisi \u2192 ${r?'True':'False'}  (${vals(b.c,env)||'tanpa variabel'})`);if(r){ex(b.body,env);return}}if(s.els){lg('semua kondisi False \u2192 masuk ke ELSE');ex(s.els,env)}else lg('semua kondisi False \u2192 IF dilewati');break}
-  case'while':for(;;){cur=s.ln;const r=tr(ev(s.c,env));lg(`kondisi \u2192 ${r?'True':'False'}  (${vals(s.c,env)||'tanpa variabel'})`);if(!r)break;tick();ex(s.body,env)}break;
-  case'rep':for(;;){tick();ex(s.body,env);cur=s.ln;const r=tr(ev(s.c,env));lg(`UNTIL \u2192 ${r?'True, berhenti':'False, ulangi'}  (${vals(s.c,env)||'tanpa variabel'})`);if(r)break}break;
-  case'for':{const a=ev(s.a,env),b=ev(s.b,env),d=s.s?ev(s.s,env):1;if([a,b,d].some(x=>typeof x!='number'))err('TypeError','batas FOR harus berupa angka');if(d===0)err('ValueError','STEP tidak boleh 0');lg(`FOR ${s.v}: dari ${a} sampai ${b}, langkah ${d}${(d>0?a>b:a<b)?' \u2192 tidak ada putaran (batas tidak terpenuhi)':''}`);
-   for(let i=a;d>0?i<=b:i>=b;i+=d){setT({t:'v',name:s.v},i,env);tick();ex(s.body,env)}break}
-  case'each':{const l=ev(s.e,env);if(!Array.isArray(l)&&typeof l!='string')err('TypeError',`FOR EACH butuh list atau teks, bukan ${tn(l)}`);for(const x of[...l]){setT({t:'v',name:s.v},x,env);tick();ex(s.body,env)}break}}};
- try{ast.forEach(s=>s.t=='fn'&&(fns[s.name]=s));ex(ast,G0);return R()}
- catch(e){if(e instanceof Ret)return R();if(e instanceof Er)return R({err:e});if(e instanceof RangeError)return R({err:new Er('RecursionError','rekursi terlalu dalam — pastikan ada kondisi berhenti',cur)});throw e}}
 
-/* ---------- Penerjemah ---------- */
-let GE={},GR={},GI=new Set(),FN=new Set(),DCG=null;const GT={integer:'int',real:'float64',string:'string',boolean:'bool',char:'string'},dcOf=a=>a.prog?Object.assign(Object.create(null),Object.fromEntries(a.prog.decls.flatMap(d=>d.names.map(n=>[n,d.type])))):null;
-function ty(e){switch(e.t){
- case'n':return/\./.test(e.raw)?'float64':'int';
- case's':return'string';case'b':return'bool';
- case'l':return'[]'+(e.items.length?ty(e.items[0]):'int');
- case'v':return GE[e.name]||'int';
- case'idx':{const t=ty(e.e);return t[0]=='['?t.slice(2):t=='string'?'string':'int'}
- case'un':return e.op=='not'?'bool':ty(e.e);
- case'bin':{const o=e.op,a=ty(e.l),b=ty(e.r);if(PR[o]<=4)return'bool';if(o=='**'||o=='/')return'float64';if(a=='string'||a[0]=='[')return a;return a=='float64'||b=='float64'?'float64':'int'}
- case'call':{if(FN.has(e.name))return GR[e.name]||'int';return{len:'int',int:'int',float:'float64',sqrt:'float64',pow:'float64',round:'float64',str:'string',upper:'string',lower:'string'}[bn(e.name)]||(e.args[0]?ty(e.args[0]):'int')}}}
-function G(e,L,pp=0){const py=L=='py',g=(x,p=0)=>G(x,L,p);let s,p=9;
- switch(e.t){
-  case'n':s=e.raw;break;
-  case's':s=JSON.stringify(e.v);break;
-  case'b':s=py?(e.v?'True':'False'):''+e.v;break;
-  case'l':{const it=e.items.map(x=>g(x)).join(', ');s=py?`[${it}]`:`[]${e.items.length?ty(e.items[0]):'int'}{${it}}`;break}
-  case'v':s=e.name;break;
-  case'idx':s=g(e.e,9)+'['+g(e.i)+']';break;
-  case'un':if(e.op=='not'){p=3;s=(py?'not ':'!')+g(e.e,3)}else{p=7;s='-'+g(e.e,7)}break;
-  case'bin':{const o=e.op;p=PR[o];let a=g(e.l,p),b=g(e.r,p+1);
-   if(py){s=`${a} ${o} ${b}`;break}
-   const lt=ty(e.l),rt=ty(e.r),A=['+','-','*','/','//'].includes(o)&&lt!='string'&&rt!='string'&&lt[0]!='[',fl=lt=='float64'||rt=='float64',w=(x,t)=>t=='float64'?x:`float64(${x})`;
-   if(o=='**'){GI.add('math');s=`math.Pow(${w(a,lt)}, ${w(b,rt)})`;p=9;break}
-   if(A&&(fl||o=='/')){a=w(a,lt);b=w(b,rt)}
-   if(o=='//'&&A&&fl){GI.add('math');s=`math.Floor(${a} / ${b})`;p=9}
-   else s=`${a} ${o=='and'?'&&':o=='or'?'||':o=='//'?'/':o} ${b}`;break}
-  case'call':{const n=bn(e.name);let a=e.args.map(x=>g(x));
-   if(FN.has(e.name)){s=`${e.name}(${a.join(', ')})`;break}
-   if(py){if(['upper','lower','append'].includes(n)){s=`${g(e.args[0],9)}.${n}(${a.slice(1).join(', ')})`;break}
-    if(n=='sqrt')GI.add('math');s=`${{sqrt:'math.sqrt'}[n]||n}(${a.join(', ')})`;break}
-   if(['sqrt','pow','abs','round'].includes(n)){GI.add('math');a=e.args.map(x=>ty(x)=='float64'?g(x):`float64(${g(x)})`)}
-   if(['upper','lower'].includes(n))GI.add('strings');if(n=='str')GI.add('fmt');
-   s=`${{float:'float64',str:'fmt.Sprint',abs:'math.Abs',round:'math.Round',sqrt:'math.Sqrt',pow:'math.Pow',upper:'strings.ToUpper',lower:'strings.ToLower'}[n]||n}(${a.join(', ')})`;break}}
- return p<pp?`(${s})`:s}
-const isNeg=s=>s&&s.t=='un'&&s.op=='-';
-function pyGen(ast){GI=new Set();FN=new Set(ast.filter(s=>s.t=='fn').map(f=>f.name));DCG=dcOf(ast);const o=ast.prog?['# Program '+ast.prog.name,'']:[];
- const B=(b,d)=>{if(!b.length)o.push('    '.repeat(d)+'pass');b.forEach(s=>S(s,d))};
- const S=(s,d)=>{const w=x=>o.push('    '.repeat(d)+x),g=x=>G(x,'py');switch(s.t){
-  case'print':w(`print(${s.args.map(g).join(', ')})`);break;
-  case'input':{const cv=t=>{const d=DCG&&t.t=='v'?DCG[t.name]:'';return d=='real'?'float':d=='string'||d=='char'?'str':'int'},gs=s.targets.map(g),cs=s.targets.map(cv);
-   if(gs.length>1&&cs.every(c=>c==cs[0]))w(`${gs.join(', ')} = ${cs[0]=='str'?'input().split()':`map(${cs[0]}, input().split())`}`);
-   else gs.forEach((x,i)=>w(`${x} = ${cs[i]=='str'?'input()':`${cs[i]}(input())`}`));break}
-  case'set':w(`${g(s.target)} = ${g(s.e)}`);break;
-  case'ex':w(g(s.e));break;
-  case'if':s.br.forEach((b,i)=>{w((i?'elif ':'if ')+g(b.c)+':');B(b.body,d+1)});if(s.els){w('else:');B(s.els,d+1)}break;
-  case'while':w(`while ${g(s.c)}:`);B(s.body,d+1);break;
-  case'for':{const ng=isNeg(s.s),stop=s.b.t=='n'?String(s.b.v+(ng?-1:1)):`${g(s.b,5)} ${ng?'-':'+'} 1`;w(`for ${s.v} in range(${g(s.a)}, ${stop}${s.s?', '+g(s.s):''}):`);B(s.body,d+1);break}
-  case'each':w(`for ${s.v} in ${g(s.e)}:`);B(s.body,d+1);break;
-  case'rep':w('while True:');B(s.body,d+1);w(`    if ${g(s.c)}:`);w('        break');break;
-  case'fn':w(`def ${s.name}(${s.params.join(', ')}):`);B(s.body,d+1);break;
-  case'ret':w(s.e?`return ${g(s.e)}`:'return');break}};
- ast.forEach(s=>S(s,0));return(GI.has('math')?'import math\n\n':'')+o.join('\n')}
-function goGen(ast){GI=new Set();GE={};GR={};let cur=[];const o=[],fns=ast.filter(s=>s.t=='fn'),main=ast.filter(s=>s.t!='fn'),calls={};
- FN=new Set(fns.map(f=>f.name));walk(ast,n=>{if(n.t=='call'&&!calls[n.name])calls[n.name]=n.args});
- const blk=(b,d)=>b.forEach(s=>S(s,d));
- const S=(s,d)=>{const w=x=>cur.push('\t'.repeat(d)+x),g=x=>G(x,'go');switch(s.t){
-  case'print':GI.add('fmt');w(`fmt.Println(${s.args.map(g).join(', ')})`);break;
-  case'input':{GI.add('fmt');s.targets.forEach(t=>{if(t.t=='v'&&!(t.name in GE)){GE[t.name]='int';w(`var ${t.name} int`)}});w(`fmt.Scan(${s.targets.map(t=>'&'+g(t)).join(', ')})`);break}
-  case'set':{const t=s.target;if(t.t=='v'&&!(t.name in GE)){const tp=ty(s.e);w(`${t.name} := ${g(s.e)}`);GE[t.name]=tp}else w(`${g(t)} = ${g(s.e)}`);break}
-  case'ex':{const e=s.e;if(e.t=='call'&&bn(e.name)=='append'&&!FN.has(e.name))w(`${g(e.args[0])} = append(${g(e.args[0])}, ${g(e.args[1])})`);else w(g(e));break}
-  case'if':s.br.forEach((b,i)=>{w((i?'} else if ':'if ')+g(b.c)+' {');blk(b.body,d+1)});if(s.els){w('} else {');blk(s.els,d+1)}w('}');break;
-  case'while':w(`for ${g(s.c)} {`);blk(s.body,d+1);w('}');break;
-  case'for':{const dc=s.v in GE?'=':':=';GE[s.v]=GE[s.v]||'int';w(`for ${s.v} ${dc} ${g(s.a)}; ${s.v} ${isNeg(s.s)?'>=':'<='} ${g(s.b)}; ${s.s?`${s.v} += ${g(s.s)}`:s.v+'++'} {`);blk(s.body,d+1);w('}');break}
-  case'each':{const lt=ty(s.e);GE[s.v]=lt[0]=='['?lt.slice(2):'int';w(`for _, ${s.v} := range ${g(s.e)} {`);blk(s.body,d+1);w('}');break}
-  case'rep':w('for {');blk(s.body,d+1);w(`\tif ${g(s.c)} {`);w('\t\tbreak');w('\t}');w('}');break;
-  case'ret':w(s.e?`return ${g(s.e)}`:'return');break}};
- fns.forEach(f=>{GE={};f.params.forEach((p,i)=>GE[p]=calls[f.name]&&calls[f.name][i]?ty(calls[f.name][i]):'int');
-  const sv=cur;cur=[];blk(f.body,1);const body=cur;cur=sv;let rt='';walk(f.body,n=>{if(!rt&&n.t=='ret'&&n.e)rt=ty(n.e)});GR[f.name]=rt;
-  o.push(`func ${f.name}(${f.params.map(p=>p+' '+GE[p]).join(', ')})${rt?' '+rt:''} {`,...body,'}','')});
- GE={};cur=[];if(ast.prog)ast.prog.decls.forEach(d=>{const t=GT[d.type];d.names.forEach(n=>GE[n]=t);cur.push(`\tvar ${d.names.join(', ')} ${t}`)});blk(main,1);o.push('func main() {',...cur,'}');
- const im=[...GI].sort();return(ast.prog?`// Program ${ast.prog.name}\n`:'')+'package main\n\n'+(im.length?(im.length==1?`import "${im[0]}"`:`import (\n${im.map(x=>`\t"${x}"`).join('\n')}\n)`)+'\n\n':'')+o.join('\n')}
+function interp(ast,stdin,SRC=[]){
+  let out='',steps=0,cur=0,ip=0,dep=0,trunc=0;
+  const tk=(stdin||'').split(/\s+/).filter(Boolean);
+  const G0={v:Object.create(null)},fns={},LG=[];
+  const lg=(x,t='r',ln=cur)=>{if(LG.length<3000)LG.push({t,ln,x,d:dep,n:steps});else trunc=1};
+  const vals=(e,env)=>{
+    const v=[];
+    walk(e,n=>{if(n.t=='v'&&!v.some(q=>q[0]==n.name)){const x=n.name in env.v?env.v[n.name]:G0.v[n.name];if(x!==undefined)v.push([n.name,x])}});
+    return v.map(q=>`${q[0]}=${fm(q[1],1)}`).join(', ');
+  };
+  const R=x=>{
+    if(x&&x.err)LG.push({t:'e',ln:x.err.ln,x:`${x.err.kind}: ${x.err.message}`,d:1,n:steps});
+    return{out,log:LG,trunc,vars:G0.v,...x};
+  };
+  const DC=dcOf(ast);
+  const TC={
+    integer:Number.isInteger,
+    real:x=>typeof x=='number',
+    string:x=>typeof x=='string',
+    char:x=>typeof x=='string'&&x.length==1,
+    boolean:x=>typeof x=='boolean'
+  };
+  const err=(kd,m)=>{throw new Er(kd,m,cur)};
+  const tick=()=>{if(++steps>5e5)err('TimeoutError','program dihentikan setelah 500.000 langkah — mungkin ada perulangan tanpa akhir')};
+  const get=(n,env)=>n in env.v?env.v[n]:n in G0.v?G0.v[n]:err('NameError',DC?(n in DC?`variabel “${n}” sudah dideklarasi tetapi belum diberi nilai`:`variabel “${n}” belum dideklarasi di kamus`):`variabel “${n}” belum didefinisikan`);
+  const chk=(a,i)=>{
+    if(!Array.isArray(a)&&typeof a!='string')err('TypeError',`${tn(a)} tidak bisa diindeks`);
+    if(!Number.isInteger(i))err('TypeError','indeks harus bilangan bulat');
+    if(i<0||i>=a.length)err('IndexError',`indeks ${i} di luar jangkauan (panjang ${a.length}, indeks valid 0..${a.length-1})`);
+  };
+  const cv=(x,w)=>{const n=Number(x);return x===''||isNaN(n)?err('ValueError',`${w} tidak bisa mengubah ${fm(x,1)} menjadi angka`):n};
+  const B={
+    len:a=>Array.isArray(a)||typeof a=='string'?a.length:err('TypeError','LENGTH butuh list atau teks'),
+    append:(a,x)=>Array.isArray(a)?(a.push(x),null):err('TypeError','APPEND butuh list'),
+    int:x=>Math.trunc(cv(x,'INT')),
+    float:x=>cv(x,'FLOAT'),
+    str:x=>fm(x),
+    abs:x=>Math.abs(cv(x,'ABS')),
+    round:x=>Math.round(cv(x,'ROUND')),
+    sqrt:x=>cv(x,'SQRT')<0?err('ValueError','akar bilangan negatif'):Math.sqrt(x),
+    max:(...a)=>Math.max(...(Array.isArray(a[0])?a[0]:a)),
+    min:(...a)=>Math.min(...(Array.isArray(a[0])?a[0]:a)),
+    upper:s=>String(s).toUpperCase(),
+    lower:s=>String(s).toLowerCase(),
+    pow:Math.pow
+  };
+  const call=(e,env)=>{
+    const a=e.args.map(x=>ev(x,env)),f=fns[e.name];
+    if(f){
+      if(a.length!=f.params.length)err('TypeError',`fungsi “${f.name}” butuh ${f.params.length} argumen, tetapi diberi ${a.length}`);
+      const ne={v:Object.create(null)};
+      f.params.forEach((p,i)=>ne.v[p]=a[i]);
+      const sv=cur;tick();
+      lg(`panggil ${e.name}(${a.map(q=>fm(q,1)).join(', ')})`);
+      try{ex(f.body,ne)}
+      catch(x){
+        if(x instanceof Ret){cur=sv;lg(`${e.name} mengembalikan ${fm(x.v,1)}`);return x.v}
+        throw x;
+      }
+      cur=sv;return null;
+    }
+    const b=B[bn(e.name)];if(!b)err('NameError',`fungsi “${e.name}” belum didefinisikan`);
+    return b(...a);
+  };
+  const ev=(e,env)=>{
+    switch(e.t){
+      case'n':case's':case'b':return e.v;
+      case'l':return e.items.map(x=>ev(x,env));
+      case'v':return get(e.name,env);
+      case'un':{const v=ev(e.e,env);if(e.op=='not')return!tr(v);if(typeof v!='number')err('TypeError',`tanda minus tidak bisa dipakai pada ${tn(v)}`);return-v}
+      case'idx':{const a=ev(e.e,env),i=ev(e.i,env);chk(a,i);return a[i]}
+      case'call':return call(e,env);
+      case'bin':{
+        const o=e.op;
+        if(o=='and'){const l=ev(e.l,env);return tr(l)?ev(e.r,env):l}
+        if(o=='or'){const l=ev(e.l,env);return tr(l)?l:ev(e.r,env)}
+        const a=ev(e.l,env),b=ev(e.r,env);
+        if(o=='=='||o=='!=')return(JSON.stringify(a)==JSON.stringify(b))==(o=='==');
+        if(o=='+'&&(typeof a=='string'&&typeof b=='string'||Array.isArray(a)&&Array.isArray(b)))return a.concat(b);
+        if(['<','>','<=','>='].includes(o)){
+          if(typeof a!=typeof b||(typeof a!='number'&&typeof a!='string'))err('TypeError',`tidak bisa membandingkan ${tn(a)} dengan ${tn(b)} memakai “${o}”`);
+          return o=='<'?a<b:o=='>'?a>b:o=='<='?a<=b:a>=b;
+        }
+        if(typeof a!='number'||typeof b!='number')err('TypeError',`operasi “${o}” tidak bisa dipakai pada ${tn(a)} dan ${tn(b)}`+(o=='+'?' — pakai STR() untuk mengubah angka menjadi teks':''));
+        if((o=='/'||o=='//'||o=='%')&&b===0)err('ZeroDivisionError','pembagian dengan nol');
+        return o=='+'?a+b:o=='-'?a-b:o=='*'?a*b:o=='/'?a/b:o=='//'?Math.floor(a/b):o=='%'?((a%b)+b)%b:a**b;
+      }
+    }
+  };
+  const setT=(t,val,env,nt)=>{
+    if(t.t=='v'){
+      if(DC&&env===G0){
+        const d=DC[t.name];
+        if(!d)err('NameError',`variabel “${t.name}” belum dideklarasi di kamus`);
+        if(!TC[d](val))err('TypeError',`variabel “${t.name}” bertipe ${d}, tidak bisa diisi ${fm(val,1)} (${tn(val)})`);
+      }
+      const o=env.v[t.name];
+      env.v[t.name]=val;
+      lg(`${t.name} = ${fm(val,1)}${o!==undefined?` (sebelumnya ${fm(o,1)})`:''}${nt?`   \u2190 ${nt}`:''}`);
+    } else if(t.t=='idx'){
+      const a=ev(t.e,env),i=ev(t.i,env);chk(a,i);
+      const o=a[i];a[i]=val;
+      lg(`${fm(t.e,0)}[${i}] = ${fm(val,1)} (sebelumnya ${fm(o,1)})`);
+    }
+  };
+  const ex=(stmts,env)=>{for(const s of stmts){cur=s.ln;st(s,env)}};
+  const st=(s,env)=>{
+    tick();
+    switch(s.t){
+      case'set':setT(s.target,ev(s.e,env),env);break;
+      case'print':{const v=s.args.map(x=>fm(ev(x,env),0));out+=v.join(' ')+'\n';lg(`output: ${v.join(' ')}`);break}
+      case'input':for(const tg of s.targets){
+        if(ip>=tk.length)err('EOFError','input habis tetapi program masih membaca data');
+        const raw=tk[ip++];let val;
+        if(DC&&tg.t=='v'){
+          const d=DC[tg.name];
+          if(d=='integer'){val=Number(raw);if(!Number.isInteger(val))err('ValueError',`input "${raw}" bukan bilangan bulat (tipe ${tg.name}: integer)`)}
+          else if(d=='real'){val=Number(raw);if(isNaN(val))err('ValueError',`input "${raw}" bukan bilangan riil (tipe ${tg.name}: real)`)}
+          else if(d=='boolean'){val=raw=='true'||raw=='benar'?true:raw=='false'||raw=='salah'?false:err('ValueError',`input "${raw}" bukan boolean`)}
+          else if(d=='char'){if(raw.length!=1)err('ValueError',`input "${raw}" harus 1 karakter`);val=raw}
+          else val=raw;
+        } else {
+          val=!isNaN(Number(raw))&&raw!==''?Number(raw):raw=='true'?true:raw=='false'?false:raw;
+        }
+        setT(tg,val,env,`input: ${raw}`);
+      }break;
+      case'ex':ev(s.e,env);break;
+      case'fn':fns[s.name]=s;break;
+      case'ret':throw new Ret(s.e?ev(s.e,env):null);
+      case'if':{
+        for(const b of s.br){
+          cur=b.ln;const r=tr(ev(b.c,env));
+          lg(`${b.ln==s.ln?'':'baris '+b.ln+' \u2014 '}kondisi \u2192 ${r?'True':'False'}  (${vals(b.c,env)||'tanpa variabel'}`);
+          if(r){ex(b.body,env);return;}
+        }
+        if(s.els){lg('semua kondisi False \u2192 masuk ke ELSE');ex(s.els,env);}
+        else lg('semua kondisi False \u2192 IF dilewati');
+        break;
+      }
+      case'while':for(;;){
+        cur=s.ln;const r=tr(ev(s.c,env));
+        lg(`kondisi \u2192 ${r?'True':'False'}  (${vals(s.c,env)||'tanpa variabel'}`);
+        if(!r)break;
+        tick();ex(s.body,env);
+      }break;
+      case'rep':for(;;){
+        tick();ex(s.body,env);cur=s.ln;
+        const r=tr(ev(s.c,env));
+        lg(`UNTIL \u2192 ${r?'True, berhenti':'False, ulangi'}  (${vals(s.c,env)||'tanpa variabel'}`);
+        if(r)break;
+      }break;
+      case'for':{
+        const a=ev(s.a,env),b=ev(s.b,env);
+        let d=s.s?ev(s.s,env):(s.isDown?-1:1);
+        if(s.isDown&&!s.s&&d>0)d=-d;
+        if([a,b,d].some(x=>typeof x!='number'))err('TypeError','batas FOR harus berupa angka');
+        if(d===0)err('ValueError','STEP tidak boleh 0');
+        lg(`FOR ${s.v}: dari ${a} sampai ${b}, langkah ${d}${(d>0?a>b:a<b)?' \u2192 tidak ada putaran (batas tidak terpenuhi)':''}`);
+        for(let i=a;d>0?i<=b:i>=b;i+=d){
+          setT({t:'v',name:s.v},i,env);
+          tick();ex(s.body,env);
+        }
+        break;
+      }
+      case'each':{
+        const l=ev(s.e,env);
+        if(!Array.isArray(l)&&typeof l!='string')err('TypeError',`FOR EACH butuh list atau teks, bukan ${tn(l)}`);
+        for(const x of[...l]){setT({t:'v',name:s.v},x,env);tick();ex(s.body,env)}
+        break;
+      }
+    }
+  };
+  try{
+    ast.forEach(s=>s.t=='fn'&&(fns[s.name]=s));
+    ex(ast,G0);
+    return R();
+  } catch(e){
+    if(e instanceof Ret)return R();
+    if(e instanceof Er)return R({err:e});
+    if(e instanceof RangeError)return R({err:new Er('RecursionError','rekursi terlalu dalam — pastikan ada kondisi berhenti',cur)});
+    throw e;
+  }
+}
 
-/* ---------- UI ---------- */
+/* ---------- Penerjemah Python & Go ---------- */
+let GE={},GR={},GI=new Set(),FN=new Set(),DCG=null;
+const GT={integer:'int',real:'float64',string:'string',boolean:'bool',char:'string'};
+const dcOf=a=>a.prog?Object.assign(Object.create(null),Object.fromEntries(a.prog.decls.flatMap(d=>d.names.map(n=>[n,d.type])))):null;
+
+function ty(e){
+  switch(e.t){
+    case'n':return/\./.test(e.raw)?'float64':'int';
+    case's':return'string';case'b':return'bool';
+    case'l':return'[]'+(e.items.length?ty(e.items[0]):'int');
+    case'v':return GE[e.name]||'int';
+    case'idx':{const t=ty(e.e);return t[0]=='['?t.slice(2):t=='string'?'string':'int'}
+    case'un':return e.op=='not'?'bool':ty(e.e);
+    case'bin':{const o=e.op,a=ty(e.l),b=ty(e.r);if(PR[o]<=4)return'bool';if(o=='**'||o=='/')return'float64';if(a=='string'||a[0]=='[')return a;return a=='float64'||b=='float64'?'float64':'int'}
+    case'call':{if(FN.has(e.name))return GR[e.name]||'int';return{len:'int',int:'int',float:'float64',sqrt:'float64',pow:'float64',round:'float64',str:'string',upper:'string',lower:'string'}[bn(e.name)]||(e.args[0]?ty(e.args[0]):'int')}
+  }
+}
+
+function G(e,L,pp=0){
+  const py=L=='py',g=(x,p=0)=>G(x,L,p);let s,p=9;
+  switch(e.t){
+    case'n':s=e.raw;break;
+    case's':s=JSON.stringify(e.v);break;
+    case'b':s=py?(e.v?'True':'False'):''+e.v;break;
+    case'l':{const it=e.items.map(x=>g(x)).join(', ');s=py?`[${it}]`:`[]${e.items.length?ty(e.items[0]):'int'}{${it}}`;break}
+    case'v':s=e.name;break;
+    case'idx':s=g(e.e,9)+'['+g(e.i)+']';break;
+    case'un':if(e.op=='not'){p=3;s=(py?'not ':'!')+g(e.e,3)}else{p=7;s='-'+g(e.e,7)}break;
+    case'bin':{
+      const o=e.op;p=PR[o];let a=g(e.l,p),b=g(e.r,p+1);
+      if(py){s=`${a} ${o} ${b}`;break}
+      const lt=ty(e.l),rt=ty(e.r),A=['+','-','*','/','//'].includes(o)&&lt!='string'&&rt!='string'&&lt[0]!='[',fl=lt=='float64'||rt=='float64',w=(x,t)=>t=='float64'?x:`float64(${x})`;
+      if(o=='**'){GI.add('math');s=`math.Pow(${w(a,lt)}, ${w(b,rt)})`;p=9;break}
+      if(A&&(fl||o=='/')){a=w(a,lt);b=w(b,rt)}
+      if(o=='//'&&A&&fl){GI.add('math');s=`math.Floor(${a} / ${b})`;p=9}
+      else s=`${a} ${o=='and'?'&&':o=='or'?'||':o=='//'?'/':o} ${b}`;break;
+    }
+    case'call':{
+      const n=bn(e.name);let a=e.args.map(x=>g(x));
+      if(FN.has(e.name)){s=`${e.name}(${a.join(', ')})`;break}
+      if(py){
+        if(['upper','lower','append'].includes(n)){s=`${g(e.args[0],9)}.${n}(${a.slice(1).join(', ')})`;break}
+        if(n=='sqrt')GI.add('math');s=`${{sqrt:'math.sqrt'}[n]||n}(${a.join(', ')})`;break;
+      }
+      if(['sqrt','pow','abs','round'].includes(n)){GI.add('math');a=e.args.map(x=>ty(x)=='float64'?g(x):`float64(${g(x)})`)}
+      if(['upper','lower'].includes(n))GI.add('strings');if(n=='str')GI.add('fmt');
+      s=`${{float:'float64',str:'fmt.Sprint',abs:'math.Abs',round:'math.Round',sqrt:'math.Sqrt',pow:'math.Pow',upper:'strings.ToUpper',lower:'strings.ToLower'}[n]||n}(${a.join(', ')})`;break;
+    }
+  }
+  return p<pp?`(${s})`:s;
+}
+
+function pyGen(ast){
+  GI=new Set();FN=new Set(ast.filter(s=>s.t=='fn').map(f=>f.name));DCG=dcOf(ast);
+  const o=ast.prog?['# Program '+ast.prog.name,'']:[];
+  const B=(b,d)=>{if(!b.length)o.push('    '.repeat(d)+'pass');b.forEach(s=>S(s,d))};
+  const S=(s,d)=>{
+    const w=x=>o.push('    '.repeat(d)+x),g=x=>G(x,'py');
+    switch(s.t){
+      case'print':w(`print(${s.args.map(g).join(', ')})`);break;
+      case'input':{
+        const cv=t=>{const d=DCG&&t.t=='v'?DCG[t.name]:'';return d=='real'?'float':d=='string'||d=='char'?'str':'int'};
+        s.targets.forEach(t=>w(`${g(t)} = ${cv(t)}(next(__it))`));break;
+      }
+      case'set':w(`${g(s.target)} = ${g(s.e)}`);break;
+      case'ex':w(g(s.e));break;
+      case'ret':w(`return ${s.e?g(s.e):''}`.trim());break;
+      case'if':{
+        s.br.forEach((b,i)=>{w(`${i==0?'if':'elif'} ${g(b.c)}:`);B(b.body,d+1)});
+        if(s.els){w('else:');B(s.els,d+1)}break;
+      }
+      case'while':w(`while ${g(s.c)}:`);B(s.body,d+1);break;
+      case'rep':w('while True:');B(s.body,d+1);w('    if '+g(s.c)+':\n'+'    '.repeat(d+2)+'break');break;
+      case'for':{
+        const st=s.s?g(s.s):(s.isDown?'-1':'1');
+        w(`for ${s.v} in range(${g(s.a)}, ${g(s.b)} + (${st} if ${st} < 0 else 1), ${st}):`);
+        B(s.body,d+1);break;
+      }
+      case'each':w(`for ${s.v} in ${g(s.e)}:`);B(s.body,d+1);break;
+      case'fn':w(`def ${s.name}(${s.params.join(', ')}):`);B(s.body,d+1);break;
+    }
+  };
+  const hasIn=ast.some(s=>s.t=='input'||(s.body&&s.body.some(x=>x.t=='input')));
+  ast.forEach(s=>S(s,0));
+  const pre=[];
+  if(GI.has('math'))pre.push('import math');
+  if(hasIn)pre.push('import sys\n__it = iter(sys.stdin.read().split())');
+  return(pre.length?pre.join('\n')+'\n\n':'')+o.join('\n');
+}
+
+function goGen(ast){
+  GI=new Set(['fmt']);FN=new Set(ast.filter(s=>s.t=='fn').map(f=>f.name));DCG=dcOf(ast);GE={};
+  const o=['package main',''];
+  if(ast.prog){
+    ast.prog.decls.forEach(d=>{d.names.forEach(n=>GE[n]=GT[d.type]||'int')});
+  }
+  const B=(b,d)=>{b.forEach(s=>S(s,d))};
+  const S=(s,d)=>{
+    const w=x=>o.push('    '.repeat(d)+x),g=x=>G(x,'go');
+    switch(s.t){
+      case'print':w(`fmt.Println(${s.args.map(g).join(', ')})`);break;
+      case'input':s.targets.forEach(t=>w(`fmt.Scan(&${g(t)})`));break;
+      case'set':w(`${g(s.target)} = ${g(s.e)}`);break;
+      case'ex':w(g(s.e));break;
+      case'ret':w(`return ${s.e?g(s.e):''}`.trim());break;
+      case'if':{
+        s.br.forEach((b,i)=>{w(`${i==0?'if':'} else if'} ${g(b.c)} {`);B(b.body,d+1)});
+        if(s.els){w('} else {');B(s.els,d+1)}
+        w('}');break;
+      }
+      case'while':w(`for ${g(s.c)} {`);B(s.body,d+1);w('}');break;
+      case'rep':w('for {');B(s.body,d+1);w(`    if ${g(s.c)} { break }`);w('}');break;
+      case'for':{
+        const st=s.s?g(s.s):(s.isDown?'-1':'1');
+        const cmp=s.isDown?'>=':'<=';
+        w(`for ${s.v} = ${g(s.a)}; ${s.v} ${cmp} ${g(s.b)}; ${s.v} += ${st} {`);
+        B(s.body,d+1);w('}');break;
+      }
+      case'each':w(`for _, ${s.v} := range ${g(s.e)} {`);B(s.body,d+1);w('}');break;
+      case'fn':w(`func ${s.name}(${s.params.map(p=>p+' int').join(', ')}) int {`);B(s.body,d+1);w('}');break;
+    }
+  };
+  o.push('func main() {');
+  if(ast.prog){
+    ast.prog.decls.forEach(d=>{
+      o.push(`    var ${d.names.join(', ')} ${GT[d.type]||'int'}`);
+    });
+  }
+  B(ast,1);
+  o.push('}');
+  const imp=[...GI].map(x=>`    "${x}"`).join('\n');
+  return `package main\n\nimport (\n${imp}\n)\n\n`+o.slice(2).join('\n');
+}
+
+/* ---------- EXAMPLES ---------- */
 const EX=[
-{n:'Cetak_Barisan',c:`program Cetak_Barisan\nkamus\n    n, m, i : integer\nalgoritma\n    input(n, m)\n    for i <- n to m do\n        output(i)\n    endfor\nendprogram\n`,i:'3 7'},
-{n:'Digit awal + akhir',c:`program Digit_Awal_Akhir\nkamus\n    n, i, bilangan, jumlah, d1, d4 : integer\nalgoritma\n    input(n)\n    jumlah <- 0\n    for i <- 1 to n do\n        input(bilangan)\n        d1 = bilangan div 1000\n        d4 = bilangan mod 10\n        jumlah <- jumlah + d1 + d4\n    endfor\n    output(jumlah)\nendprogram\n`,i:'2\n1234\n5678'},
-{n:'Jarak',c:`program Jarak\nkamus\n    posisi, posisi0 : integer\n    kecepatan, waktu : integer\nalgoritma\n    input(posisi0, kecepatan, waktu)\n    posisi <- posisi0 + (kecepatan * waktu)\n    output(posisi)\nendprogram\n`,i:'10 5 3'},
-{n:'Suhu',c:`program Suhu\nkamus\n    celcius, reamur, fahrenheit, kelvin : real\nalgoritma\n    input(celcius)\n    reamur <- celcius * 4/5\n    fahrenheit <- celcius * 9/5 + 32\n    kelvin <- celcius + 273.15\n    output(reamur, fahrenheit, kelvin)\nendprogram\n`,i:'100'},
-{n:'Contoh error: belum dideklarasi',c:`program Error_Contoh\nkamus\n    a : integer\nalgoritma\n    a <- 5\n    b <- a + 1\n    output(b)\nendprogram\n`,i:''},
-{n:'Faktorial (tanpa kamus)',c:`// Faktorial dengan fungsi\nFUNCTION faktorial(n)\n  hasil <- 1\n  FOR i FROM 1 TO n\n    hasil <- hasil * i\n  END FOR\n  RETURN hasil\nEND FUNCTION\n\nPRINT "Faktorial 5 =", faktorial(5)\n`,i:''},
-{n:'Nilai ujian (INPUT + IF)',c:`PRINT "Masukkan nilai:"\nINPUT nilai\n\nIF nilai >= 75 THEN\n  PRINT "Lulus"\nELSE IF nilai >= 60 THEN\n  PRINT "Remedial"\nELSE\n  PRINT "Tidak lulus"\nEND IF\n`,i:'80'},
-{n:'Rata-rata list',c:`angka <- [4, 8, 15, 16]\ntotal <- 0\n\nFOR EACH x IN angka\n  total <- total + x\nEND FOR\n\nPRINT "Total:", total\nPRINT "Rata-rata:", total / LENGTH(angka)\n`,i:''},
-{n:'FizzBuzz (WHILE)',c:`i <- 1\nWHILE i <= 15 DO\n  IF i MOD 15 = 0 THEN\n    PRINT "FizzBuzz"\n  ELSE IF i MOD 3 = 0 THEN\n    PRINT "Fizz"\n  ELSE IF i MOD 5 = 0 THEN\n    PRINT "Buzz"\n  ELSE\n    PRINT i\n  END IF\n  i <- i + 1\nEND WHILE\n`,i:''},
-{n:'Contoh error (coba jalankan)',c:`total <- 10\nPRINT "Total: " + total\n`,i:''}];
-const src=$('src'),gut=$('gut'),term=$('term'),trc=$('trc'),pyo=$('pyo'),goo=$('goo'),inp=$('inp'),sel=$('sel');
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-EX.forEach((x,i)=>{sel.add(new Option(x.n,i));const b=document.createElement('button');b.textContent=x.n;b.onclick=()=>{sel.value=i;sel.onchange()};$('nav').append(b)});
-const fv=v=>Object.keys(v).map(n=>`${n}=${fm(v[n],1)}`).join(', ');
-function trace(r){const rows=r.log.map(e=>{const p=`margin-left:${Math.max(e.d-1,0)*16}px`;
- if(e.t=='s')return`<span class='ls' data-ln='${e.ln}' style='${p}'><b>#${e.n}</b><i>baris ${e.ln}</i>${esc(e.x)}</span>`;
- return`<span class='${e.t=='e'?'le':'lr'}' data-ln='${e.ln}' style='${p}'>${e.t=='e'?'\u2716':'\u21b3'} ${esc(e.x)}</span>`}).join('');
- return`<span class='d'>Variabel akhir: ${esc(fv(r.vars)||'(kosong)')}</span>\n`+rows+(r.trunc?`<span class='d'>... jejak dipotong setelah 3.000 baris</span>`:'')}
-trc.onclick=e=>{const r=e.target.closest('[data-ln]');if(!r)return;const n=+r.dataset.ln;[...gut.children].forEach(c=>c.classList.remove('h'));const c=gut.children[n-1];if(c){c.classList.add('h');src.scrollTop=Math.max(0,(n-4)*20)}};
-function upd(){const s=src.value;gut.innerHTML=s.split('\n').map((_,i)=>`<div>${i+1}</div>`).join('');
- try{const a=parse(s);pyo.textContent=pyGen(a);goo.textContent=goGen(a)}
- catch(e){if(!(e instanceof Er))throw e;const m=`SyntaxError (baris ${e.ln}): ${e.message}`;pyo.textContent='# '+m;goo.textContent='// '+m}}
-function run(){const s=src.value,lines=s.split('\n');let h='<span class="d">$ jalankan program.psc</span>\n',code=0,eln=0;
- const show=e=>{code=1;eln=e.ln;if(e.kind=='SyntaxError')trc.textContent='Program tidak dijalankan karena ada SyntaxError di baris '+e.ln+'. Perbaiki dulu, lalu jalankan lagi.';const sy=e.kind=='SyntaxError';h+=`<span class="er">${sy?`  File "program.psc", baris ${e.ln}\n    ${esc((lines[e.ln-1]||'').trim())}`:`Traceback (panggilan terakhir):\n  baris ${e.ln}: ${esc((lines[e.ln-1]||'').trim())}`}\n${e.kind}: ${esc(e.message)}</span>\n`};
- try{const r=interp(parse(s),inp.value,lines);h+=esc(r.out);if(r.err)show(r.err);trc.innerHTML=trace(r)}
- catch(e){if(e instanceof Er)show(e);else{code=1;h+=`<span class="er">InternalError: ${esc(String(e))}</span>\n`}}
- term.innerHTML=h+`<span class="d">[proses selesai dengan kode ${code}]</span>`;
- if(!pyo.hidden||!goo.hidden)tab('term');upd();if(eln&&gut.children[eln-1])gut.children[eln-1].classList.add('e')}
-function tab(p){document.querySelectorAll('.tabs [data-p]').forEach(b=>b.setAttribute('aria-selected',b.dataset.p==p));['term','trc','pyo','goo'].forEach(x=>$(x).hidden=x!=p)}
+{n:'Cetak_Barisan (For To)',c:`program Cetak_Barisan
+kamus
+    n, m, i : integer
+algoritma
+    input(n, m)
+    for i <- n to m do
+        output(i)
+    endfor
+endprogram
+`,i:'3 7'},
+{n:'Hitung Mundur (For Downto)',c:`program Hitung_Mundur
+kamus
+    awal, akhir, i : integer
+algoritma
+    input(awal, akhir)
+    output("Mulai hitung mundur:")
+    for i <- awal downto akhir do
+        output(i)
+    endfor
+    output("Meluncur!")
+endprogram
+`,i:'5 1'},
+{n:'Digit awal + akhir',c:`program Digit_Awal_Akhir
+kamus
+    n, i, bilangan, jumlah, d1, d4 : integer
+algoritma
+    input(n)
+    jumlah <- 0
+    for i <- 1 to n do
+        input(bilangan)
+        d1 = bilangan div 1000
+        d4 = bilangan mod 10
+        jumlah <- jumlah + d1 + d4
+    endfor
+    output(jumlah)
+endprogram
+`,i:'2\n1234\n5678'},
+{n:'Jarak',c:`program Jarak
+kamus
+    posisi, posisi0 : integer
+    kecepatan, waktu : integer
+algoritma
+    input(posisi0, kecepatan, waktu)
+    posisi <- posisi0 + (kecepatan * waktu)
+    output(posisi)
+endprogram
+`,i:'10 5 3'},
+{n:'Suhu',c:`program Suhu
+kamus
+    celcius, reamur, fahrenheit, kelvin : real
+algoritma
+    input(celcius)
+    reamur <- celcius * 4/5
+    fahrenheit <- celcius * 9/5 + 32
+    kelvin <- celcius + 273.15
+    output(reamur, fahrenheit, kelvin)
+endprogram
+`,i:'100'},
+{n:'While Loop',c:`program Contoh_While
+kamus
+    n, i : integer
+algoritma
+    input(n)
+    i <- 1
+    while i <= n do
+        output(i, i * i)
+        i <- i + 1
+    endwhile
+endprogram
+`,i:'5'},
+{n:'Repeat Until',c:`program Contoh_Repeat
+kamus
+    x : integer
+algoritma
+    x <- 1
+    repeat
+        output("Nilai x =", x)
+        x <- x + 1
+    until x > 4
+endprogram
+`,i:''},
+{n:'Contoh error: belum dideklarasi',c:`program Error_Contoh
+kamus
+    a : integer
+algoritma
+    a <- 5
+    b <- a + 1
+    output(b)
+endprogram
+`,i:''},
+{n:'Faktorial (tanpa kamus)',c:`// Faktorial dengan fungsi
+FUNCTION faktorial(n)
+  hasil <- 1
+  FOR i FROM 1 TO n
+    hasil <- hasil * i
+  END FOR
+  RETURN hasil
+END FUNCTION
+
+PRINT "Faktorial 5 =", faktorial(5)
+`,i:''},
+{n:'Nilai ujian (INPUT + IF)',c:`PRINT "Masukkan nilai:"
+INPUT nilai
+
+IF nilai >= 75 THEN
+  PRINT "Lulus"
+ELSE IF nilai >= 60 THEN
+  PRINT "Remedial"
+ELSE
+  PRINT "Tidak lulus"
+END IF
+`,i:'80'},
+{n:'Rata-rata list',c:`angka <- [4, 8, 15, 16]
+total <- 0
+
+FOR EACH x IN angka
+  total <- total + x
+END FOR
+
+PRINT "Total:", total
+PRINT "Rata-rata:", total / LENGTH(angka)
+`,i:''},
+{n:'FizzBuzz (WHILE)',c:`i <- 1
+WHILE i <= 15 DO
+  IF i MOD 15 = 0 THEN
+    PRINT "FizzBuzz"
+  ELSE IF i MOD 3 = 0 THEN
+    PRINT "Fizz"
+  ELSE IF i MOD 5 = 0 THEN
+    PRINT "Buzz"
+  ELSE
+    PRINT i
+  END IF
+  i <- i + 1
+END WHILE
+`,i:''},
+{n:'Contoh error (coba jalankan)',c:`total <- 10
+PRINT "Total: " + total
+`,i:''}
+];
+
+/* ---------- UI & Event Listeners ---------- */
+const src=$('src'),gut=$('gut'),term=$('term'),trc=$('trc'),pyo=$('pyo'),goo=$('goo'),inp=$('inp'),sel=$('sel'),saveInd=$('save-ind'),btnClear=$('btn-clear');
+const edPos=$('ed-pos'),edLen=$('ed-len');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+EX.forEach((x,i)=>sel.add(new Option(x.n,i)));
+
+const fv=v=>Object.keys(v).map(n=>`<span class="vpill">${esc(n)}<b>${esc(fm(v[n],1))}</b></span>`).join(' ');
+
+function trace(r){
+  const varsHtml=fv(r.vars)||'<span class="d">(kosong)</span>';
+  const statusHtml=r.err?`<span style="color:var(--er)">✗ ${esc(r.err.kind)} L${r.err.ln}</span>`:`<span style="color:var(--suc)">✓ Selesai</span>`;
+  const sumBar=`<div class="trc-sum">${statusHtml} &nbsp;·&nbsp; ${r.log.length} langkah &nbsp;·&nbsp; <span style="color:var(--mu)">Variabel:</span> ${varsHtml}</div>\n`;
+
+  const rows=r.log.map(e=>{
+    const p=`margin-left:${Math.max(e.d-1,0)*14}px`;
+    if(e.t=='s')return`<span class='ls' data-ln='${e.ln}' style='${p}'><b>#${e.n}</b><i>baris ${e.ln}</i>${esc(e.x)}</span>`;
+    let cls=e.t=='e'?'le':'lr';
+    if(e.x.includes('True')&&!e.x.includes('False'))cls+=' lrt';
+    else if(e.x.includes('False'))cls+=' lrf';
+    else if(e.x.startsWith('output:'))cls+=' lro';
+    return`<span class='${cls}' data-ln='${e.ln}' style='${p}'>${e.t=='e'?'\u2716':'\u21b3'} ${esc(e.x)}</span>`;
+  }).join('');
+
+  return sumBar+rows+(r.trunc?`<span class='d'>... jejak dipotong setelah 3.000 baris</span>`:'');
+}
+
+// Klik Jejak untuk menyorot nomor baris editor
+trc.onclick=e=>{
+  const r=e.target.closest('[data-ln]');
+  if(!r)return;
+  const n=+r.dataset.ln;
+  [...gut.children].forEach(c=>c.classList.remove('h'));
+  const c=gut.children[n-1];
+  if(c){
+    c.classList.add('h');
+    src.scrollTop=Math.max(0,(n-4)*20);
+    gut.scrollTop=src.scrollTop;
+  }
+};
+
+// Klik nomor baris gutter untuk seleksi
+gut.onclick=e=>{
+  const div=e.target.closest('div');
+  if(!div)return;
+  const n=+div.textContent;
+  if(n){
+    const lines=src.value.split('\n');
+    let pos=0;
+    for(let i=0;i<n-1&&i<lines.length;i++)pos+=lines[i].length+1;
+    src.focus();
+    src.selectionStart=pos;
+    src.selectionEnd=pos+(lines[n-1]?lines[n-1].length:0);
+    updateCursorInfo();
+  }
+};
+
+function updateCursorInfo(){
+  const s=src.selectionStart;
+  const text=src.value;
+  const lines=text.slice(0,s).split('\n');
+  const lineNo=lines.length;
+  const colNo=lines[lines.length-1].length+1;
+  if(edPos)edPos.textContent=`Baris ${lineNo}, Kolom ${colNo}`;
+  if(edLen)edLen.textContent=`${text.length} karakter`;
+}
+
+function upd(){
+  const s=src.value;
+  gut.innerHTML=s.split('\n').map((_,i)=>`<div>${i+1}</div>`).join('');
+  updateCursorInfo();
+  try{
+    const a=parse(s);
+    pyo.textContent=pyGen(a);
+    goo.textContent=goGen(a);
+  } catch(e){
+    if(!(e instanceof Er))throw e;
+    const m=`SyntaxError (baris ${e.ln}): ${e.message}`;
+    pyo.textContent='# '+m;
+    goo.textContent='// '+m;
+  }
+}
+
+function run(){
+  const s=src.value,lines=s.split('\n');
+  let h='<span class="d">$ jalankan program.psc</span>\n',code=0,eln=0;
+  const show=e=>{
+    code=1;eln=e.ln;
+    if(e.kind=='SyntaxError')trc.textContent='Program tidak dijalankan karena ada SyntaxError di baris '+e.ln+'. Perbaiki dulu, lalu jalankan lagi.';
+    const sy=e.kind=='SyntaxError';
+    h+=`<span class="er">${sy?`  File "program.psc", baris ${e.ln}\n    ${esc((lines[e.ln-1]||'').trim())}`:`Traceback (panggilan terakhir):\n  baris ${e.ln}: ${esc((lines[e.ln-1]||'').trim())}`}\n${e.kind}: ${esc(e.message)}</span>\n`;
+  };
+  try{
+    const a=parse(s);
+    const r=interp(a,inp.value,lines);
+    h+=esc(r.out);
+    if(r.err)show(r.err);
+    trc.innerHTML=trace(r);
+  } catch(e){
+    if(e instanceof Er)show(e);
+    else{code=1;h+=`<span class="er">InternalError: ${esc(String(e))}</span>\n`}
+  }
+  term.innerHTML=h+`<span class="d">[proses selesai dengan kode ${code}]</span>`;
+  if(!pyo.hidden||!goo.hidden)tab('term');
+  upd();
+  if(eln&&gut.children[eln-1])gut.children[eln-1].classList.add('e');
+}
+
+function tab(p){
+  document.querySelectorAll('.tabs [data-p]').forEach(b=>b.setAttribute('aria-selected',b.dataset.p==p));
+  ['term','trc','pyo','goo'].forEach(x=>$(x).hidden=x!=p);
+}
 document.querySelectorAll('.tabs [data-p]').forEach(b=>b.onclick=()=>tab(b.dataset.p));
-$('cp').onclick=async()=>{const p=[term,trc,pyo,goo].find(x=>!x.hidden);try{await navigator.clipboard.writeText(p.innerText);$('cp').textContent='Tersalin'}catch(e){$('cp').textContent='Gagal, blok manual'}setTimeout(()=>$('cp').textContent='Salin',1500)};
-$('run').onclick=run;$('tg').onclick=()=>document.body.classList.toggle('cl');document.body.classList.add('cl');
-sel.onchange=()=>{const x=EX[sel.value];src.value=x.c;inp.value=x.i;$('loc').textContent=x.n;[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',j==+sel.value));upd();run()};
-src.oninput=upd;src.onscroll=()=>gut.scrollTop=src.scrollTop;
-src.onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'  ')}else if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
-sel.onchange();
+
+$('cp').onclick=async()=>{
+  const p=[term,trc,pyo,goo].find(x=>!x.hidden);
+  try{await navigator.clipboard.writeText(p.innerText);$('cp').textContent='Tersalin'}
+  catch(e){$('cp').textContent='Gagal, blok manual'}
+  setTimeout(()=>$('cp').textContent='Salin',1500);
+};
+
+$('run').onclick=run;
+
+/* ---------- Quick Insert & Formatting ---------- */
+function insText(str){
+  const s=src.selectionStart,e=src.selectionEnd,v=src.value;
+  src.value=v.slice(0,s)+str+v.slice(e);
+  const off=str==='{  }'?2:str.length;
+  src.selectionStart=src.selectionEnd=s+off;
+  src.focus();
+  upd();triggerSave();
+}
+
+function formatCode(code){
+  const lines=code.split('\n');
+  let lvl=0;
+  const out=[];
+  const openers=/^\s*(program\b|kamus\b|algoritma\b|if\b|else\b|elif\b|elseif\b|for\b|while\b|repeat\b|function\b|procedure\b)/i;
+  const closers=/^\s*(endprogram\b|endif\b|endfor\b|endwhile\b|endfunction\b|endprocedure\b|until\b|else\b|elif\b|elseif\b)/i;
+  for(let i=0;i<lines.length;i++){
+    const tr=lines[i].trim();
+    if(!tr){out.push('');continue;}
+    if(closers.test(tr)&&lvl>0)lvl--;
+    if(tr.toLowerCase()==='algoritma')lvl=0;
+    out.push('    '.repeat(lvl)+tr);
+    if(openers.test(tr)||/\b(do|then|repeat)\s*$/i.test(tr))lvl++;
+  }
+  return out.join('\n');
+}
+
+function formatAction(){
+  src.value=formatCode(src.value);
+  upd();triggerSave();
+}
+
+/* ---------- Unduh .psc & Tema ---------- */
+$('btn-dl').onclick=()=>{
+  const m=src.value.match(/program\s+([A-Za-z0-9_]+)/i);
+  const name=(m?m[1]:'program')+'.psc';
+  const blob=new Blob([src.value],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+let curTheme=localStorage.getItem('deli_theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+document.documentElement.setAttribute('data-theme',curTheme);
+$('btn-theme').onclick=()=>{
+  curTheme=curTheme==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',curTheme);
+  localStorage.setItem('deli_theme',curTheme);
+};
+
+/* ---------- Auto-Save LocalStorage ---------- */
+let saveTimer;
+function triggerSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{
+      localStorage.setItem('deli_code',src.value);
+      localStorage.setItem('deli_input',inp.value);
+      if(saveInd){saveInd.textContent='💾 Tersimpan';setTimeout(()=>saveInd.textContent='',1500)}
+    }catch(e){}
+  },600);
+}
+
+function loadSaved(){
+  try{
+    const c=localStorage.getItem('deli_code');
+    if(c!==null&&c.trim()!==''){
+      src.value=c;
+      inp.value=localStorage.getItem('deli_input')||'';
+      upd();return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+btnClear.onclick=()=>{
+  try{localStorage.removeItem('deli_code');localStorage.removeItem('deli_input')}catch(e){}
+  saveInd.textContent='🗑 Dihapus';setTimeout(()=>saveInd.textContent='',1500);
+  sel.onchange();
+};
+
+sel.onchange=()=>{
+  const x=EX[sel.value];
+  src.value=x.c;inp.value=x.i;
+  upd();run();
+  triggerSave();
+};
+
+src.addEventListener('input',()=>{upd();triggerSave()});
+inp.addEventListener('input',triggerSave);
+src.addEventListener('scroll',()=>{gut.scrollTop=src.scrollTop});
+src.addEventListener('click',updateCursorInfo);
+src.addEventListener('keyup',updateCursorInfo);
+
+/* ---------- Smart Keyboard (Tab, Enter, Brackets) ---------- */
+src.addEventListener('keydown',function(e){
+  const ta=this;
+  const v=ta.value;
+  const ss=ta.selectionStart,se=ta.selectionEnd;
+
+  // TAB: 4 spasi (indent / unindent)
+  if(e.key==='Tab'){
+    e.preventDefault();
+    if(ss===se){
+      ta.value=v.slice(0,ss)+'    '+v.slice(se);
+      ta.selectionStart=ta.selectionEnd=ss+4;
+    } else {
+      const ls=v.lastIndexOf('\n',ss-1)+1;
+      const le=v.indexOf('\n',se);
+      const endPos=le<0?v.length:le;
+      const block=v.slice(ls,endPos);
+      const lines=block.split('\n');
+      if(!e.shiftKey){
+        const indented=lines.map(l=>'    '+l).join('\n');
+        ta.value=v.slice(0,ls)+indented+v.slice(endPos);
+        ta.selectionStart=ss+4;
+        ta.selectionEnd=se+4*lines.length;
+      } else {
+        let rm0=0;
+        const unindented=lines.map((l,i)=>{
+          const m=l.match(/^ {1,4}/);
+          if(m){if(i===0)rm0=m[0].length;return l.slice(m[0].length)}
+          return l;
+        }).join('\n');
+        ta.value=v.slice(0,ls)+unindented+v.slice(endPos);
+        ta.selectionStart=Math.max(ls,ss-rm0);
+        ta.selectionEnd=se-(block.length-unindented.length);
+      }
+    }
+    upd();triggerSave();return;
+  }
+
+  // Ctrl+Enter: Jalankan
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+    e.preventDefault();run();return;
+  }
+
+  // Shift+Alt+F: Format
+  if(e.key==='F'&&e.shiftKey&&e.altKey){
+    e.preventDefault();formatAction();return;
+  }
+
+  // Enter: Auto-indent mewarisi indentasi baris sebelumnya
+  if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault();
+    const ls=v.lastIndexOf('\n',ss-1)+1;
+    const curLine=v.slice(ls,ss);
+    const indent=curLine.match(/^(\s*)/)[1];
+    const tr=curLine.trim().toLowerCase();
+    let extra='';
+    if(/\b(do|then|repeat)\s*$/i.test(tr)||
+       tr==='kamus'||tr==='algoritma'||
+       /^(function|procedure|fungsi|prosedur)\b/i.test(tr)||
+       /^(else|lainnya|elif|elseif)\b/i.test(tr)){
+      extra='    ';
+    }
+    const ins='\n'+indent+extra;
+    ta.value=v.slice(0,ss)+ins+v.slice(se);
+    ta.selectionStart=ta.selectionEnd=ss+ins.length;
+    upd();triggerSave();return;
+  }
+
+  // Auto-close brackets
+  const pairs={'(':')','{':'}','[':']'};
+  if(pairs[e.key]){
+    e.preventDefault();
+    ta.value=v.slice(0,ss)+e.key+pairs[e.key]+v.slice(se);
+    ta.selectionStart=ta.selectionEnd=ss+1;
+    upd();return;
+  }
+});
+
+/* ---------- Changelog Popup Functions ---------- */
+function toggleChangelog(){
+  const pop=$('cl-popup');
+  pop.classList.toggle('hidden');
+}
+
+function closeChangelogPermanently(){
+  if($('cl-dont-show').checked){
+    try{localStorage.setItem('deli_hide_cl','v2.2')}catch(e){}
+  }
+  $('cl-popup').classList.add('hidden');
+}
+
+// Buka otomatis saat pertama kali dibuka (jika belum dimatikan pengguna)
+window.addEventListener('DOMContentLoaded',()=>{
+  try{
+    if(!localStorage.getItem('deli_hide_cl')){
+      setTimeout(()=>{
+        const pop=$('cl-popup');
+        if(pop)pop.classList.remove('hidden');
+      },600);
+    }
+  }catch(e){}
+});
+
+/* ---------- INISIALISASI ---------- */
+if(!loadSaved()){
+  sel.value=0;
+  sel.onchange();
+} else {
+  run();
+}
 </script></body></html>
