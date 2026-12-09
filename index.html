@@ -140,7 +140,7 @@ details pre{margin:10px 0 0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;ove
     <button type="button" class="qt-btn qt-fmt" onclick="formatAction()" title="Rapikan susunan indentasi (Shift+Alt+F)">✨ Rapikan</button>
   </div>
 </div>
-<div class="ed"><div id="gut"></div><textarea id="src" spellcheck="false" wrap="off" aria-label="Kode pseudocode"></textarea></div>
+<div class="ed"><div id="gut"></div><textarea id="src" spellcheck="false" wrap="off" aria-label="Kode Go atau pseudocode"></textarea></div>
 <div class="ed-status">
   <span id="ed-pos">Baris 1, Kolom 1</span>
   <span id="ed-len">0 karakter</span>
@@ -152,7 +152,7 @@ details pre{margin:10px 0 0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;ove
 <div class="tabs" role="tablist">
 <button role="tab" aria-selected="true" data-p="term">Terminal</button>
 <button role="tab" aria-selected="false" data-p="trc">Jejak (Tracing)</button>
-<button role="tab" aria-selected="false" data-p="pyo">Python</button>
+<button role="tab" aria-selected="false" data-p="pyo">Pseudocode</button>
 <button role="tab" aria-selected="false" data-p="goo">Go</button>
 <button class="cp" id="cp">Salin</button>
 </div>
@@ -162,7 +162,7 @@ details pre{margin:10px 0 0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;ove
 <pre class="out" id="goo" hidden></pre>
 </section>
 </main>
-<p class="note">Tab Jejak mencatat setiap langkah program (nilai variabel, hasil kondisi, putaran perulangan); klik satu baris jejak untuk menyorot nomor barisnya di editor. Terjemahan Python dan Go dibuat otomatis saat kamu mengetik. Pada program ber-kamus, tipe Go diambil dari kamus. Tanpa kamus, Go memakai tebakan tipe sederhana, jadi periksa dulu sebelum dijalankan.</p>
+<p class="note">Tab Jejak mencatat setiap langkah program (nilai variabel, hasil kondisi, putaran perulangan); klik satu baris jejak untuk menyorot nomor barisnya di editor. Kode Go diterjemahkan ke pseudocode secara otomatis saat kamu mengetik; pseudocode juga dapat dijalankan melalui Terminal.</p>
 <details><summary>📖 Referensi sintaks (klik untuk melihat)</summary>
 <pre>program Judul             (bentuk terstruktur DELI LAB)
 kamus
@@ -472,6 +472,207 @@ function parse(src){
   return body;
 }
 
+/* ---------- Penerjemah Go ke pseudocode ---------- */
+function isGoSource(s){
+  return /^\s*(?:package\s+\w+|func\s+main\s*\()/m.test(s);
+}
+
+function goToPseudo(source){
+  const tokens=[];
+  const re=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|("(?:[^"\\]|\\.)*"|`[^`]*`)|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|(>>=|<<=|:=|\+\+|--|\+=|-=|\*=|\/=|==|!=|<=|>=|&&|\|\||\.\.\.|[{}()[\],;:.+\-*/%<>=!&])/gy;
+  let at=0,line=1,previous=null;
+  const canEnd=t=>t&&(t.type==='id'||t.type==='number'||t.type==='string'||
+    [')',']','}','++','--'].includes(t.value));
+  while(at<source.length){
+    re.lastIndex=at;
+    const m=re.exec(source);
+    if(!m)throw new Er('SyntaxError',`karakter Go tidak dikenal “${source[at]}”`,line);
+    at=re.lastIndex;
+    const raw=m[0];
+    if(/^\s+$/.test(raw)){
+      const newlines=(raw.match(/\n/g)||[]).length;
+      if(newlines&&canEnd(previous)){
+        tokens.push({type:'symbol',value:';',line});
+        previous=tokens[tokens.length-1];
+      }
+      line+=newlines;
+      continue;
+    }
+    if(raw.startsWith('//')||raw.startsWith('/*')){
+      line+=(raw.match(/\n/g)||[]).length;
+      continue;
+    }
+    let t;
+    if(m[1])t={type:'string',value:m[1],line};
+    else if(m[2])t={type:'id',value:m[2],line};
+    else if(m[3])t={type:'number',value:m[3],line};
+    else t={type:'symbol',value:m[4],line};
+    tokens.push(t);previous=t;
+  }
+  const p={i:0};
+  const peek=(n=0)=>tokens[p.i+n];
+  const take=()=>tokens[p.i++];
+  const is=v=>peek()&&peek().value===v;
+  const need=v=>{if(!is(v))throw new Er('SyntaxError',`diharapkan “${v}” dalam kode Go`,peek()?.line||line);return take()};
+  const skipSemi=()=>{while(is(';'))take()};
+  const name=()=>{const t=take();if(!t||t.type!=='id')throw new Er('SyntaxError','diharapkan nama dalam kode Go',t?.line||line);return t.value};
+  const collectUntil=(stops)=>{
+    const a=[];let d=0;
+    while(peek()){
+      const v=peek().value;
+      if(d===0&&stops.includes(v))break;
+      const t=take();a.push(t);
+      if(['(','['].includes(t.value))d++;
+      else if([')',']'].includes(t.value))d--;
+    }
+    return a;
+  };
+  const render=a=>a.map(t=>{
+    if(t.value==='&&')return'AND';
+    if(t.value==='||')return'OR';
+    if(t.value==='!')return'NOT';
+    if(t.value==='==')return'=';
+    if(t.value==='`')return'"';
+    return t.value;
+  }).join(' ').replace(/\s+([),\]])/g,'$1').replace(/([(.[\]])\s+/g,'$1');
+  const indent=(depth,text)=>'    '.repeat(depth)+text;
+  const exprText=a=>render(a).replace(/\bnil\b/g,'None');
+  const assignmentText=a=>{
+    const sep=a.findIndex(t=>[':=','=','+=','-=','*=','/='].includes(t.value));
+    if(sep<0){
+      if(a.length===2&&['++','--'].includes(a[1].value))
+        return `${a[0].value} <- ${a[0].value} ${a[1].value==='++'?'+':'-'} 1`;
+      throw new Er('SyntaxError','pernyataan Go ini belum didukung',a[0]?.line||line);
+    }
+    const left=a.slice(0,sep),right=a.slice(sep+1),op=a[sep].value;
+    if(left.length!==1||left[0].type!=='id')
+      throw new Er('SyntaxError','penugasan Go harus memiliki satu variabel di sisi kiri',a[0]?.line||line);
+    const n=left[0].value;
+    if(op===':= '||op===':=')return `${n} <- ${exprText(right)}`;
+    if(op==='=')return `${n} <- ${exprText(right)}`;
+    return `${n} <- ${n} ${op[0]} ${exprText(right)}`;
+  };
+  const lines=[];
+  const emit=(depth,text)=>lines.push(indent(depth,text));
+  const parseBlock=(depth)=>{
+    need('{');skipSemi();
+    while(peek()&&!is('}')){
+      const out=parseStatement(depth);
+      if(Array.isArray(out))lines.push(...out);
+      else if(out)emit(depth,out);
+      skipSemi();
+    }
+    need('}');
+  };
+  const parseIf=(depth)=>{
+    need('if');
+    let cond=collectUntil(['{']);
+    if(cond.some(t=>t.value===';'))throw new Er('SyntaxError','deklarasi pada kondisi if Go belum didukung',cond[0]?.line||line);
+    emit(depth,`IF ${exprText(cond)} THEN`);
+    parseBlock(depth+1);skipSemi();
+    while(is('else')){
+      take();
+      if(is('if')){
+        take();cond=collectUntil(['{']);
+        emit(depth,`ELSE IF ${exprText(cond)} THEN`);
+        parseBlock(depth+1);skipSemi();
+      }else{
+        emit(depth,'ELSE');parseBlock(depth+1);skipSemi();break;
+      }
+    }
+    emit(depth,'END IF');
+  };
+  const parseFor=(depth)=>{
+    need('for');
+    const h=collectUntil(['{']);
+    const rangeAt=h.findIndex(t=>t.value==='range');
+    if(rangeAt>=0){
+      const as=h.findIndex(t=>t.value===':=');
+      const names=h.slice(0,as<0?rangeAt:as).filter(t=>t.type==='id');
+      const v=names[names.length-1]?.value;
+      if(!v)throw new Er('SyntaxError','variabel FOR RANGE Go tidak ditemukan',h[0]?.line||line);
+      emit(depth,`FOR EACH ${v} IN ${exprText(h.slice(rangeAt+1))}`);
+      parseBlock(depth+1);emit(depth,'END FOR');return;
+    }
+    const semi=[];
+    let d=0;
+    h.forEach((t,i)=>{if(t.value==='('||t.value==='[')d++;else if(t.value===')'||t.value===']')d--;else if(t.value===';'&&d===0)semi.push(i)});
+    if(semi.length){
+      const a=h.slice(0,semi[0]),b=h.slice(semi[0]+1,semi[1]),c=h.slice(semi[1]+1);
+      if(a.length)emit(depth,assignmentText(a));
+      emit(depth,`WHILE ${exprText(b)||'True'} DO`);
+      parseBlock(depth+1);
+      if(c.length)emit(depth+1,assignmentText(c));
+      emit(depth,'END WHILE');return;
+    }
+    emit(depth,`WHILE ${exprText(h)||'True'} DO`);
+    parseBlock(depth+1);emit(depth,'END WHILE');
+  };
+  const readParams=()=>{
+    need('(');const chunks=[];let cur=[],d=0;
+    while(peek()&&!is(')')){
+      const t=take();
+      if(t.value===','&&d===0){if(cur.length)chunks.push(cur);cur=[];continue}
+      if(t.value==='('||t.value==='[')d++;
+      if(t.value===')'||t.value===']')d--;
+      cur.push(t);
+    }
+    if(cur.length)chunks.push(cur);need(')');
+    return chunks.flatMap(c=>c.filter(t=>t.type==='id').slice(0,-1).map(t=>t.value));
+  };
+  const parseStatement=(depth)=>{
+    if(is('if')){parseIf(depth);return null}
+    if(is('for')){parseFor(depth);return null}
+    if(is('var')||is('const')){
+      const decl=collectUntil([';','}']);
+      if(decl[0]?.value==='('){
+        while(peek()&&!is(')'))take();if(is(')'))take();return null;
+      }
+      const eq=decl.findIndex(t=>t.value==='=');
+      return eq>=0?assignmentText([...decl.slice(0,eq).filter(t=>t.type==='id').slice(0,1),{value:'='},...decl.slice(eq+1)]):null;
+    }
+    if(is('return')){
+      take();const a=collectUntil([';','}']);return `RETURN${a.length?' '+exprText(a):''}`;
+    }
+    if(is('break')||is('continue'))
+      throw new Er('SyntaxError',`“${take().value}” Go belum memiliki padanan pseudocode`,peek()?.line||line);
+    const a=collectUntil([';','}']);
+    if(!a.length)return null;
+    if(a[0].value==='fmt'&&a[1]?.value==='.'&&['Println','Print','Printf'].includes(a[2]?.value)){
+      const args=a.slice(4,-1).filter(t=>t.value!==',');
+      return `PRINT ${render(args)}`;
+    }
+    if(a[0].value==='fmt'&&a[1]?.value==='.'&&['Scan','Scanln','Scanf'].includes(a[2]?.value)){
+      const args=a.slice(4,-1).filter(t=>t.value!==',').map(t=>t.value==='&'?'':t.value).join(', ').trim();
+      return `INPUT ${args}`;
+    }
+    return assignmentText(a);
+  };
+  while(peek()){
+    skipSemi();if(!peek())break;
+    if(is('package')){take();if(peek())take();skipSemi();continue}
+    if(is('import')){
+      take();
+      if(is('(')){take();while(peek()&&!is(')'))take();take()}
+      else while(peek()&&!is(';'))take();
+      skipSemi();continue;
+    }
+    if(is('func')){
+      take();const fn=name(),params=readParams();
+      while(peek()&&!is('{'))take();
+      if(!peek())throw new Er('SyntaxError','badan fungsi Go belum ditemukan',line);
+      if(fn!=='main')emit(0,`FUNCTION ${fn}(${params.join(', ')})`);
+      parseBlock(fn==='main'?0:1);
+      if(fn!=='main')emit(0,'END FUNCTION');
+      skipSemi();continue;
+    }
+    const out=parseStatement(0);
+    if(Array.isArray(out))lines.push(...out);else if(out)emit(0,out);
+    skipSemi();
+  }
+  return lines.join('\n');
+}
+
 /* ---------- Interpreter ---------- */
 const tn=v=>typeof v=='number'?'angka':typeof v=='string'?'teks':typeof v=='boolean'?'boolean':Array.isArray(v)?'list':'None';
 const fm=(v,q)=>Array.isArray(v)?'['+v.map(x=>fm(x,1)).join(', ')+']':typeof v=='string'?(q?`'${v}'`:v):v===true?'True':v===false?'False':v===null?'None':String(v);
@@ -680,18 +881,17 @@ function ty(e){
 }
 
 function G(e,L,pp=0){
-  const py=L=='py',g=(x,p=0)=>G(x,L,p);let s,p=9;
+  const g=(x,p=0)=>G(x,L,p);let s,p=9;
   switch(e.t){
     case'n':s=e.raw;break;
     case's':s=JSON.stringify(e.v);break;
-    case'b':s=py?(e.v?'True':'False'):''+e.v;break;
-    case'l':{const it=e.items.map(x=>g(x)).join(', ');s=py?`[${it}]`:`[]${e.items.length?ty(e.items[0]):'int'}{${it}}`;break}
+    case'b':s=''+e.v;break;
+    case'l':{const it=e.items.map(x=>g(x)).join(', ');s=`[]${e.items.length?ty(e.items[0]):'int'}{${it}}`;break}
     case'v':s=e.name;break;
     case'idx':s=g(e.e,9)+'['+g(e.i)+']';break;
-    case'un':if(e.op=='not'){p=3;s=(py?'not ':'!')+g(e.e,3)}else{p=7;s='-'+g(e.e,7)}break;
+    case'un':if(e.op=='not'){p=3;s='!'+g(e.e,3)}else{p=7;s='-'+g(e.e,7)}break;
     case'bin':{
       const o=e.op;p=PR[o];let a=g(e.l,p),b=g(e.r,p+1);
-      if(py){s=`${a} ${o} ${b}`;break}
       const lt=ty(e.l),rt=ty(e.r),A=['+','-','*','/','//'].includes(o)&&lt!='string'&&rt!='string'&&lt[0]!='[',fl=lt=='float64'||rt=='float64',w=(x,t)=>t=='float64'?x:`float64(${x})`;
       if(o=='**'){GI.add('math');s=`math.Pow(${w(a,lt)}, ${w(b,rt)})`;p=9;break}
       if(A&&(fl||o=='/')){a=w(a,lt);b=w(b,rt)}
@@ -701,54 +901,12 @@ function G(e,L,pp=0){
     case'call':{
       const n=bn(e.name);let a=e.args.map(x=>g(x));
       if(FN.has(e.name)){s=`${e.name}(${a.join(', ')})`;break}
-      if(py){
-        if(['upper','lower','append'].includes(n)){s=`${g(e.args[0],9)}.${n}(${a.slice(1).join(', ')})`;break}
-        if(n=='sqrt')GI.add('math');s=`${{sqrt:'math.sqrt'}[n]||n}(${a.join(', ')})`;break;
-      }
       if(['sqrt','pow','abs','round'].includes(n)){GI.add('math');a=e.args.map(x=>ty(x)=='float64'?g(x):`float64(${g(x)})`)}
       if(['upper','lower'].includes(n))GI.add('strings');if(n=='str')GI.add('fmt');
       s=`${{float:'float64',str:'fmt.Sprint',abs:'math.Abs',round:'math.Round',sqrt:'math.Sqrt',pow:'math.Pow',upper:'strings.ToUpper',lower:'strings.ToLower'}[n]||n}(${a.join(', ')})`;break;
     }
   }
   return p<pp?`(${s})`:s;
-}
-
-function pyGen(ast){
-  GI=new Set();FN=new Set(ast.filter(s=>s.t=='fn').map(f=>f.name));DCG=dcOf(ast);
-  const o=ast.prog?['# Program '+ast.prog.name,'']:[];
-  const B=(b,d)=>{if(!b.length)o.push('    '.repeat(d)+'pass');b.forEach(s=>S(s,d))};
-  const S=(s,d)=>{
-    const w=x=>o.push('    '.repeat(d)+x),g=x=>G(x,'py');
-    switch(s.t){
-      case'print':w(`print(${s.args.map(g).join(', ')})`);break;
-      case'input':{
-        const cv=t=>{const d=DCG&&t.t=='v'?DCG[t.name]:'';return d=='real'?'float':d=='string'||d=='char'?'str':'int'};
-        s.targets.forEach(t=>w(`${g(t)} = ${cv(t)}(next(__it))`));break;
-      }
-      case'set':w(`${g(s.target)} = ${g(s.e)}`);break;
-      case'ex':w(g(s.e));break;
-      case'ret':w(`return ${s.e?g(s.e):''}`.trim());break;
-      case'if':{
-        s.br.forEach((b,i)=>{w(`${i==0?'if':'elif'} ${g(b.c)}:`);B(b.body,d+1)});
-        if(s.els){w('else:');B(s.els,d+1)}break;
-      }
-      case'while':w(`while ${g(s.c)}:`);B(s.body,d+1);break;
-      case'rep':w('while True:');B(s.body,d+1);w('    if '+g(s.c)+':\n'+'    '.repeat(d+2)+'break');break;
-      case'for':{
-        const st=s.s?g(s.s):(s.isDown?'-1':'1');
-        w(`for ${s.v} in range(${g(s.a)}, ${g(s.b)} + (${st} if ${st} < 0 else 1), ${st}):`);
-        B(s.body,d+1);break;
-      }
-      case'each':w(`for ${s.v} in ${g(s.e)}:`);B(s.body,d+1);break;
-      case'fn':w(`def ${s.name}(${s.params.join(', ')}):`);B(s.body,d+1);break;
-    }
-  };
-  const hasIn=ast.some(s=>s.t=='input'||(s.body&&s.body.some(x=>x.t=='input')));
-  ast.forEach(s=>S(s,0));
-  const pre=[];
-  if(GI.has('math'))pre.push('import math');
-  if(hasIn)pre.push('import sys\n__it = iter(sys.stdin.read().split())');
-  return(pre.length?pre.join('\n')+'\n\n':'')+o.join('\n');
 }
 
 function goGen(ast){
@@ -1010,19 +1168,21 @@ function upd(){
   gut.innerHTML=s.split('\n').map((_,i)=>`<div>${i+1}</div>`).join('');
   updateCursorInfo();
   try{
-    const a=parse(s);
-    pyo.textContent=pyGen(a);
-    goo.textContent=goGen(a);
+    const go=isGoSource(s),pseudo=go?goToPseudo(s):s;
+    const a=parse(pseudo);
+    pyo.textContent=pseudo;
+    goo.textContent=go?s:goGen(a);
   } catch(e){
     if(!(e instanceof Er))throw e;
     const m=`SyntaxError (baris ${e.ln}): ${e.message}`;
-    pyo.textContent='# '+m;
-    goo.textContent='// '+m;
+    pyo.textContent='// '+m;
+    goo.textContent=isGoSource(s)?s:'// '+m;
   }
 }
 
 function run(){
-  const s=src.value,lines=s.split('\n');
+  const raw=src.value;
+  let s=raw,lines=raw.split('\n');
   let h='<span class="d">$ jalankan program.psc</span>\n',code=0,eln=0;
   const show=e=>{
     code=1;eln=e.ln;
@@ -1031,6 +1191,7 @@ function run(){
     h+=`<span class="er">${sy?`  File "program.psc", baris ${e.ln}\n    ${esc((lines[e.ln-1]||'').trim())}`:`Traceback (panggilan terakhir):\n  baris ${e.ln}: ${esc((lines[e.ln-1]||'').trim())}`}\n${e.kind}: ${esc(e.message)}</span>\n`;
   };
   try{
+    if(isGoSource(raw)){s=goToPseudo(raw);lines=s.split('\n')}
     const a=parse(s);
     const r=interp(a,inp.value,lines);
     h+=esc(r.out);
