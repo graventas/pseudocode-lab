@@ -517,24 +517,38 @@ function goToPseudo(source){
   const skipSemi=()=>{while(is(';'))take()};
   const name=()=>{const t=take();if(!t||t.type!=='id')throw new Er('SyntaxError','diharapkan nama dalam kode Go',t?.line||line);return t.value};
   const collectUntil=(stops)=>{
-    const a=[];let d=0;
+    const a=[];let d=0,braceDepth=0;
     while(peek()){
       const v=peek().value;
-      if(d===0&&stops.includes(v))break;
+      if(d===0&&braceDepth===0&&stops.includes(v))break;
       const t=take();a.push(t);
       if(['(','['].includes(t.value))d++;
       else if([')',']'].includes(t.value))d--;
+      else if(t.value==='{')braceDepth++;
+      else if(t.value==='}'&&braceDepth)braceDepth--;
     }
     return a;
   };
-  const render=a=>a.map(t=>{
-    if(t.value==='&&')return'AND';
-    if(t.value==='||')return'OR';
-    if(t.value==='!')return'NOT';
-    if(t.value==='==')return'=';
-    if(t.value==='`')return'"';
-    return t.value;
-  }).join(' ').replace(/\s+([),\]])/g,'$1').replace(/([(.[\]])\s+/g,'$1');
+  const render=a=>{
+    const out=[];
+    for(let i=0;i<a.length;i++){
+      if(a[i].value==='['&&a[i+1]?.value===']'&&a[i+2]?.type==='id'&&a[i+3]?.value==='{'){
+        let d=1,j=i+4;
+        for(;j<a.length&&d;j++){if(a[j].value==='{')d++;else if(a[j].value==='}')d--}
+        if(!d){out.push('[',render(a.slice(i+4,j-1)),']');i=j-1;continue}
+      }
+      let v=a[i].value;
+      if(a[i].type==='string'&&v.startsWith('`'))v=JSON.stringify(v.slice(1,-1));
+      if(v==='&&')v='AND';
+      else if(v==='||')v='OR';
+      else if(v==='!')v='NOT';
+      else if(v==='==')v='=';
+      else if(v==='int')v='INT';
+      else if(v==='float64'||v==='float32')v='FLOAT';
+      out.push(v);
+    }
+    return out.join(' ').replace(/\s+([),\]])/g,'$1').replace(/\s+\(/g,'(').replace(/([(.[\]])\s+/g,'$1');
+  };
   const indent=(depth,text)=>'    '.repeat(depth)+text;
   const exprText=a=>render(a).replace(/\bnil\b/g,'None');
   const assignmentText=a=>{
@@ -548,7 +562,7 @@ function goToPseudo(source){
     if(left.length!==1||left[0].type!=='id')
       throw new Er('SyntaxError','penugasan Go harus memiliki satu variabel di sisi kiri',a[0]?.line||line);
     const n=left[0].value;
-    if(op===':= '||op===':=')return `${n} <- ${exprText(right)}`;
+    if(op===':=')return `${n} <- ${exprText(right)}`;
     if(op==='=')return `${n} <- ${exprText(right)}`;
     return `${n} <- ${n} ${op[0]} ${exprText(right)}`;
   };
@@ -624,10 +638,13 @@ function goToPseudo(source){
     if(is('if')){parseIf(depth);return null}
     if(is('for')){parseFor(depth);return null}
     if(is('var')||is('const')){
-      const decl=collectUntil([';','}']);
-      if(decl[0]?.value==='('){
-        while(peek()&&!is(')'))take();if(is(')'))take();return null;
+      take();
+      if(is('(')){
+        take();let d=1;
+        while(peek()&&d){const t=take();if(t.value==='(')d++;else if(t.value===')')d--}
+        return null;
       }
+      const decl=collectUntil([';','}']);
       const eq=decl.findIndex(t=>t.value==='=');
       return eq>=0?assignmentText([...decl.slice(0,eq).filter(t=>t.type==='id').slice(0,1),{value:'='},...decl.slice(eq+1)]):null;
     }
@@ -643,7 +660,9 @@ function goToPseudo(source){
       return `PRINT ${render(args)}`;
     }
     if(a[0].value==='fmt'&&a[1]?.value==='.'&&['Scan','Scanln','Scanf'].includes(a[2]?.value)){
-      const args=a.slice(4,-1).filter(t=>t.value!==',').map(t=>t.value==='&'?'':t.value).join(', ').trim();
+      const inputs=a.slice(4,-1).filter(t=>t.value!==',');
+      if(a[2].value==='Scanf')inputs.splice(0,1);
+      const args=inputs.filter(t=>t.value!=='&').map(t=>t.value).filter(Boolean).join(', ');
       return `INPUT ${args}`;
     }
     return assignmentText(a);
@@ -862,7 +881,7 @@ function interp(ast,stdin,SRC=[]){
   }
 }
 
-/* ---------- Penerjemah Python & Go ---------- */
+/* ---------- Penerjemah pseudocode & Go ---------- */
 let GE={},GR={},GI=new Set(),FN=new Set(),DCG=null;
 const GT={integer:'int',real:'float64',string:'string',boolean:'bool',char:'string'};
 const dcOf=a=>a.prog?Object.assign(Object.create(null),Object.fromEntries(a.prog.decls.flatMap(d=>d.names.map(n=>[n,d.type])))):null;
@@ -1256,9 +1275,10 @@ function formatAction(){
 
 /* ---------- Unduh .psc & Tema ---------- */
 $('btn-dl').onclick=()=>{
-  const m=src.value.match(/program\s+([A-Za-z0-9_]+)/i);
+  const code=isGoSource(src.value)?goToPseudo(src.value):src.value;
+  const m=code.match(/program\s+([A-Za-z0-9_]+)/i);
   const name=(m?m[1]:'program')+'.psc';
-  const blob=new Blob([src.value],{type:'text/plain;charset=utf-8'});
+  const blob=new Blob([code],{type:'text/plain;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download=name;
